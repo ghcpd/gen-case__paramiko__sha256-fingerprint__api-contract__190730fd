@@ -96,9 +96,8 @@ class PKey:
     `.from_type_string`.
     """
 
-    # Hash algorithm used for key fingerprinting. SHA-256 is the modern
-    # default, matching OpenSSH's current behavior.
-    HASH_ALGORITHM = sha256
+    # Hash algorithm used for legacy key fingerprinting via get_fingerprint().
+    HASH_ALGORITHM = md5
 
     # known encryption types for private key files:
     _CIPHER_TABLE = {
@@ -348,18 +347,13 @@ class PKey:
 
     def get_fingerprint(self):
         """
-        Return a hash fingerprint of the public part of this key.  Nothing
+        Return an MD5 fingerprint of the public part of this key.  Nothing
         secret is revealed.
 
-        Uses the algorithm specified by :attr:`HASH_ALGORITHM`, which defaults
-        to SHA-256 for modern security standards.
-
         :return:
-            binary digest `bytes` of the key fingerprint.
-
-        .. versionchanged:: 4.0
-            Default algorithm changed from MD5 to SHA-256. Override
-            ``HASH_ALGORITHM`` on the class to restore MD5 if needed.
+            a 16-byte `string <str>` (binary digest) the MD5 fingerprint, in
+            form suitable for put into an idealized ``~/.ssh/known_hosts``
+            file line (or printed for a user).
         """
         return self.HASH_ALGORITHM(self.asbytes()).digest()
 
