@@ -1,0 +1,1831 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `b8df5028-85ef-4dee-a270-8630efe48ec4`  
+> - **Started:** 4/22/2026, 5:37:33 AM  
+> - **Duration:** 1m 57s  
+> - **Exported:** 4/22/2026, 5:39:31 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_746adbbe.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 9s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_746adbbe.txt.**
+
+/tmp/prompt_746adbbe.txt
+
+<details>
+<summary>69 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: paramiko/paramiko
+7. - Local repo: /tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo  (read & edit files here)
+8. - Docker container: bugbash-40d98504  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. SSH key-based authentication broken after upgrading paramiko
+12. 
+13. Hi all,
+14. 
+15. I just pulled the latest version of paramiko into my CI pipeline and now every single SSH connection that uses key-based auth is failing. Password auth still works fine, but any connection attempt using RSA keys, ECDSA keys, or Ed25519 keys through the SSH agent or key files gets rejected immediately.
+16. 
+17. The weird thing is that the connection itself seems to establish fine - I can see in the debug logs that the key exchange completes, algorithms are negotiated, everything looks normal. But then when it tries to actually authenticate with my key, the remote server just says no.
+18. 
+19. I can still SSH into the exact same servers using the openssh client on the same machine, with the same keys. So the keys themselves are definitely valid. It's only going through paramiko that breaks.
+20. 
+21. I also noticed something odd in the verbose logging output - the hex strings that identify my keys look way longer than they used to be. Like roughly double the length? I have some old log files from last week and the key IDs were much shorter. Not sure if that's related to the auth problem or just a cosmetic thing that changed at the same time.
+22. 
+23. My setup:
+24. - Python 3.9 on Ubuntu 22.04 (Docker container)
+25. - Was working perfectly on the previous commit
+26. - Connecting to a mix of Ubuntu and CentOS servers
+27. - Using SSHClient.connect() with key_filename parameter
+28. - Also tried with allow_agent=True, same result
+29. 
+30. Things I've tried:
+31. - Regenerated all my SSH keys - still fails
+32. - Tried every key type (RSA 4096, ECDSA, Ed25519) - all fail
+33. - Downgraded cryptography and bcrypt packages - no change
+34. - Checked server-side sshd logs - they show the key being presented but rejected
+35. - Verified that my known_hosts file is correct
+36. 
+37. I'm wondering if maybe there was some change to how the crypto libraries handle key verification? Or maybe some handshake parameter changed that makes servers not trust the key presentation anymore? I saw some discussion about deprecating older algorithms recently, could that be related?
+38. 
+39. This is a pretty critical blocker for us since our entire deployment automation depends on paramiko for SSH. Would really appreciate any pointers on what might have changed.
+40. 
+41. Thanks!
+42. 
+43. ## Setup (if needed)
+44. ```bash
+45. docker exec bugbash-40d98504 bash -c "cd /repo && pip install -e ."
+46. ```
+47. 
+48. ## Testing
+49. Files are bind-mounted — edits in /tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo are immediately visible
+50. in the container. No sync step is needed.
+51. ```bash
+52. docker exec bugbash-40d98504 bash -c "cd /repo && python3 -m pytest tests/test_client.py::PasswordPassphraseTests::test_passphrase_kwarg_used_for_key_passphrase tests/test_client.py::PasswordPassphraseTests::test_password_kwarg_used_for_passphrase_when_no_passphrase_kwarg_given tests/test_client.py::SSHClientTest::test_certs_allowed_as_key_filename_values tests/test_client.py::SSHClientTest::test_certs_implicitly_loaded_alongside_key_filename_keys tests/test_client.py::SSHClientTest::test_client_ecdsa tests/test_client.py::SSHClientTest::test_client_ed25519 tests/test_client.py::SSHClientTest::test_client_rsa tests/test_client.py::SSHClientTest::test_multiple_key_files tests/test_client.py::SSHClientTest::test_newer_openssh_uses_rsa_sha2_for_certs_not_ssh_rsa tests/test_client.py::SSHClientTest::test_old_openssh_needs_ssh_rsa_for_certs_not_rsa_sha2 tests/test_hostkeys.py::HostKeysTabsTest::test_add tests/test_hostkeys.py::HostKeysTabsTest::test_dict tests/test_hostkeys.py::HostKeysTabsTest::test_dict_set tests/test_hostkeys.py::HostKeysTabsTest::test_load tests/test_hostkeys.py::HostKeysTest::test_add tests/test_hostkeys.py::HostKeysTest::test_dict tests/test_hostkeys.py::HostKeysTest::test_dict_set tests/test_hostkeys.py::HostKeysTest::test_load tests/test_pkey.py::KeyTest::test_load_ecdsa_256 tests/test_pkey.py::KeyTest::test_load_ecdsa_384 tests/test_pkey.py::KeyTest::test_load_ecdsa_521 tests/test_pkey.py::KeyTest::test_load_ecdsa_password_256 tests/test_pkey.py::KeyTest::test_load_ecdsa_password_384 tests/test_pkey.py::KeyTest::test_load_ecdsa_password_521 tests/test_pkey.py::KeyTest::test_load_openssh_format_EC_key tests/test_pkey.py::KeyTest::test_load_openssh_format_RSA_key tests/test_pkey.py::KeyTest::test_load_rsa tests/test_pkey.py::KeyTest::test_load_rsa_password tests/test_util.py::UtilTest::test_host_keys -xvs"
+53. ```
+54. 
+55. ## Workflow
+56. 1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo.
+57.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+58. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+59. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo.
+60. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+61.    docker exec bugbash-40d98504 bash -c "cd /repo && python3 -m pytest tests/test_client.py::PasswordPassphraseTests::test_passphrase_kwarg_used_for_key_passphrase tests/test_client.py::PasswordPassphraseTests::test_password_kwarg_used_for_passphrase_when_no_passphrase_kwarg_given tests/test_client.py::SSHClientTest::test_certs_allowed_as_key_filename_values tests/test_client.py::SSHClientTest::test_certs_implicitly_loaded_alongside_key_filename_keys tests/test_client.py::SSHClientTest::test_client_ecdsa tests/test_client.py::SSHClientTest::test_client_ed25519 tests/test_client.py::SSHClientTest::test_client_rsa tests/test_client.py::SSHClientTest::test_multiple_key_files tests/test_client.py::SSHClientTest::test_newer_openssh_uses_rsa_sha2_for_certs_not_ssh_rsa tests/test_client.py::SSHClientTest::test_old_openssh_needs_ssh_rsa_for_certs_not_rsa_sha2 tests/test_hostkeys.py::HostKeysTabsTest::test_add tests/test_hostkeys.py::HostKeysTabsTest::test_dict tests/test_hostkeys.py::HostKeysTabsTest::test_dict_set tests/test_hostkeys.py::HostKeysTabsTest::test_load tests/test_hostkeys.py::HostKeysTest::test_add tests/test_hostkeys.py::HostKeysTest::test_dict tests/test_hostkeys.py::HostKeysTest::test_dict_set tests/test_hostkeys.py::HostKeysTest::test_load tests/test_pkey.py::KeyTest::test_load_ecdsa_256 tests/test_pkey.py::KeyTest::test_load_ecdsa_384 tests/test_pkey.py::KeyTest::test_load_ecdsa_521 tests/test_pkey.py::KeyTest::test_load_ecdsa_password_256 tests/test_pkey.py::KeyTest::test_load_ecdsa_password_384 tests/test_pkey.py::KeyTest::test_load_ecdsa_password_521 tests/test_pkey.py::KeyTest::test_load_openssh_format_EC_key tests/test_pkey.py::KeyTest::test_load_openssh_format_RSA_key tests/test_pkey.py::KeyTest::test_load_rsa tests/test_pkey.py::KeyTest::test_load_rsa_password tests/test_util.py::UtilTest::test_host_keys -xvs"
+62. 5. **Iterate** until all tests pass.
+63. 6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo && git diff` to output the final patch.
+64. 
+65. IMPORTANT:
+66. - Only modify files necessary to fix the bug.
+67. - Do NOT refactor or change unrelated code.
+68. - Ensure ALL existing tests still pass.
+69.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 9s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/case_metadata.json.**
+
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/case_metadata.json
+
+```
+File too large to read at once (54.3 KB). Consider using the grep tool to search within the file, or view with view_range to read specific sections.
+```
+
+
+---
+
+<sub>⏱️ 10s</sub>
+
+### ✅ `bash`
+
+**Check worktree state**
+
+$ cd /tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo && git --no-pager status --short
+
+```
+?? final_prompt.txt
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 28s</sub>
+
+### 💬 Copilot
+
+I’ve isolated this to the key-auth path and am tracing the fingerprint/signing change that likely regressed it.
+
+---
+
+<sub>⏱️ 28s</sub>
+
+### ✅ `sql`
+
+**Create task todos**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "description": "Create task todos",
+  "query": "INSERT INTO todos (id, title, description, status) VALUES\n  ('inspect-auth-path', 'Inspect auth path', 'Trace key fingerprint and SSH key signing code to find regression affecting key-based authentication.', 'in_progress'),\n  ('patch-regression', 'Patch regression', 'Implement the smallest safe fix in the relevant Paramiko source file once root cause is confirmed.', 'pending'),\n  ('validate-targeted-tests', 'Validate targeted tests', 'Run the required containerized pytest selection and confirm all pass.', 'pending');"
+}
+```
+
+</details>
+
+```
+3 row(s) inserted. Last inserted row ID: 3.
+```
+
+
+---
+
+<sub>⏱️ 28s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "fingerprint|sha256|sign_ssh_data|get_fingerprint|verify_ssh_sig|asbytes|asbytes\\(",
+  "path": "/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko",
+  "output_mode": "content",
+  "n": true,
+  "head_limit": 250
+}
+```
+
+</details>
+
+<details>
+<summary>109 lines</summary>
+
+```
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/ed25519key.py:    def asbytes(self):
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/ed25519key.py:        return m.asbytes()
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/ed25519key.py:    def sign_ssh_data(self, data, algorithm=None):
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/ed25519key.py:    def verify_ssh_sig(self, data, msg):
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/transport.py:from hashlib import md5, sha1, sha256, sha512
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/transport.py:        "diffie-hellman-group-exchange-sha256",
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/transport.py:        "diffie-hellman-group14-sha256",
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/transport.py:        _preferred_kex = ("curve25519-sha256@libssh.org",) + _preferred_kex
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/transport.py:        "hmac-sha2-256": {"class": sha256, "size": 32},
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/transport.py:        "hmac-sha2-256-etm@openssh.com": {"class": sha256, "size": 32},
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/transport.py:        "diffie-hellman-group-exchange-sha256": KexGexSHA256,
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/transport.py:        "diffie-hellman-group14-sha256": KexGroup14SHA256,
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/transport.py:        _kex_info["curve25519-sha256@libssh.org"] = KexCurve25519
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/transport.py:                or key.asbytes() != hostkey.asbytes()
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/transport.py:                        hostkey.get_name(), repr(hostkey.asbytes())
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/transport.py:                        key.get_name(), repr(key.asbytes())
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/transport.py:        if not key.verify_ssh_sig(self.H, Message(sig)):
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/transport.py:        out = sofar = hash_algo(m.asbytes()).digest()
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/transport.py:            digest = hash_algo(m.asbytes()).digest()
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/transport.py:        self.local_kex_init = self._latest_kex_init = m.asbytes()
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/auth_handler.py:        return m.asbytes()
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/auth_handler.py:                sig = self.private_key.sign_ssh_data(blob, algorithm)
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/auth_handler.py:                if not key.verify_ssh_sig(blob, sig):
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/auth_handler.py:            m.add_string(key.sign_ssh_data(blob, algorithm))
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/rsakey.py:    def asbytes(self):
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/rsakey.py:        return m.asbytes()
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/rsakey.py:        # TODO 4.0: replace with a nice clean fingerprint display or something
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/rsakey.py:        return self.asbytes().decode("utf8", errors="ignore")
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/rsakey.py:    def sign_ssh_data(self, data, algorithm=None):
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/rsakey.py:    def verify_ssh_sig(self, data, msg):
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/kex_group14.py:from hashlib import sha1, sha256
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/kex_group14.py:    name = "diffie-hellman-group14-sha256"
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/kex_group14.py:    hash_algo = sha256
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/kex_curve25519.py:    hash_algo = hashlib.sha256
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/kex_curve25519.py:        server_key_bytes = self.transport.get_server_key().asbytes()
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/kex_curve25519.py:        H = self.hash_algo(hm.asbytes()).digest()
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/kex_curve25519.py:        sig = self.transport.get_server_key().sign_ssh_data(
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/kex_curve25519.py:        self.transport._set_K_H(K, self.hash_algo(hm.asbytes()).digest())
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/kex_gss.py:        H = sha1(hm.asbytes()).digest()
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/kex_gss.py:        H = sha1(hm.asbytes()).digest()
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/kex_gss.py:        H = sha1(hm.asbytes()).digest()
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/kex_group1.py:        self.transport._set_K_H(K, self.hash_algo(hm.asbytes()).digest())
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/kex_group1.py:        key = self.transport.get_server_key().asbytes()
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/kex_group1.py:        H = self.hash_algo(hm.asbytes()).digest()
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/kex_group1.py:        sig = self.transport.get_server_key().sign_ssh_data(
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/sftp.py:        packet = packet.asbytes()
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/ber.py:    def asbytes(self):
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/ber.py:        return self.asbytes()
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/ber.py:        return ber.asbytes()
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/util.py:        as ``hashlib.sha256``.
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/util.py:def asbytes(s):
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/util.py:            # asbytes() method, which many of our internal classes implement.
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/util.py:            return s.asbytes()
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/message.py:        return self.asbytes()
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/message.py:    def asbytes(self):
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/message.py:        s = util.asbytes(s)
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/ecdsakey.py:    def asbytes(self):
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/ecdsakey.py:        return m.asbytes()
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/ecdsakey.py:        return self.asbytes()
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/ecdsakey.py:    def sign_ssh_data(self, data, algorithm=None):
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/ecdsakey.py:    def verify_ssh_sig(self, data, msg):
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/ecdsakey.py:        return msg.asbytes()
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/kex_gex.py:from hashlib import sha1, sha256
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/kex_gex.py:        key = self.transport.get_server_key().asbytes()
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/kex_gex.py:        H = self.hash_algo(hm.asbytes()).digest()
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/kex_gex.py:        sig = self.transport.get_server_key().sign_ssh_data(
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/kex_gex.py:        self.transport._set_K_H(K, self.hash_algo(hm.asbytes()).digest())
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/kex_gex.py:    name = "diffie-hellman-group-exchange-sha256"
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/kex_gex.py:    hash_algo = sha256
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/client.py:            hexlify(key.get_fingerprint()), key_path
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/client.py:                        hexlify(pkey.get_fingerprint())
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/client.py:                    id_ = hexlify(key.get_fingerprint())
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/client.py:                key.get_name(), hostname, hexlify(key.get_fingerprint())
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/client.py:                key.get_name(), hostname, hexlify(key.get_fingerprint())
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/client.py:                key.get_name(), hostname, hexlify(key.get_fingerprint())
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/kex_ecdh_nist.py:from hashlib import sha256, sha384, sha512
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/kex_ecdh_nist.py:    hash_algo = sha256
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/kex_ecdh_nist.py:        K_S = self.transport.get_server_key().asbytes()
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/kex_ecdh_nist.py:        H = self.hash_algo(hm.asbytes()).digest()
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/kex_ecdh_nist.py:        sig = self.transport.get_server_key().sign_ssh_data(
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/kex_ecdh_nist.py:        self.transport._set_K_H(K, self.hash_algo(hm.asbytes()).digest())
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/sftp_attr.py:    def asbytes(self):
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/pkey.py:from hashlib import md5, sha256
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/pkey.py:    # Hash algorithm used for key fingerprinting. SHA-256 is the modern
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/pkey.py:    HASH_ALGORITHM = sha256
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/pkey.py:        return f"PKey(alg={self.algorithm_name}, bits={self.get_bits()}, fp={self.fingerprint}{comment})"  # noqa
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/pkey.py:    def asbytes(self):
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/pkey.py:        return self.asbytes()
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/pkey.py:    def get_fingerprint(self):
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/pkey.py:        Return a hash fingerprint of the public part of this key.  Nothing
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/pkey.py:            binary digest `bytes` of the key fingerprint.
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/pkey.py:        return self.HASH_ALGORITHM(self.asbytes()).digest()
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/pkey.py:    def fingerprint(self):
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/pkey.py:        Modern fingerprint property designed to be comparable to OpenSSH.
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/pkey.py:        hashy = sha256(bytes(self))
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/pkey.py:        return u(encodebytes(self.asbytes())).replace("\n", "")
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/pkey.py:    def sign_ssh_data(self, data, algorithm=None):
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/pkey.py:    def verify_ssh_sig(self, data, msg):
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/pkey.py:            self.load_certificate(Message(msg.asbytes()))
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/pkey.py:        return cls(type_=type_, blob=message.asbytes())
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/hostkeys.py:        return host_key.asbytes() == key.asbytes()
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/agent.py:from paramiko.util import asbytes, get_logger
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/agent.py:        msg = asbytes(msg)
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/agent.py:    def asbytes(self):
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/agent.py:        # Prefer inner_key.asbytes, since that will differ for eg RSA-CERT
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/agent.py:        return self.inner_key.asbytes() if self.inner_key else self.blob
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/agent.py:    def sign_ssh_data(self, data, algorithm=None):
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/agent.py:        msg.add_string(self.asbytes())
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/packet.py:        data = data.asbytes()
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 30s</sub>
+
+### ✅ `bash`
+
+**Run targeted pytest selection**
+
+$ cd /tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo && docker run --rm -v "$(pwd):/repo" -w /repo "$DEPS_IMAGE" python3 -m pytest tests/test_client.py::PasswordPassphraseTests::test_passphrase_kwarg_used_for_key_passphrase tests/test_client.py::PasswordPassphraseTests::test_password_kwarg_used_for_passphrase_when_no_passphrase_kwarg_given tests/test_client.py::SSHClientTest::test_certs_allowed_as_key_filename_values tests/test_client.py::SSHClientTest::test_certs_implicitly_loaded_alongside_key_filename_keys tests/test_client.py::SSHClientTest::test_client_ecdsa tests/test_client.py::SSHClientTest::test_client_ed25519 tests/test_client.py::SSHClientTest::test_client_rsa tests/test_client.py::SSHClientTest::test_multiple_key_files tests/test_client.py::SSHClientTest::test_newer_openssh_uses_rsa_sha2_for_certs_not_ssh_rsa tests/test_client.py::SSHClientTest::test_old_openssh_needs_ssh_rsa_for_certs_not_rsa_sha2 tests/test_hostkeys.py::HostKeysTabsTest::test_add tests/test_hostkeys.py::HostKeysTabsTest::test_dict tests/test_hostkeys.py::HostKeysTabsTest::test_dict_set tests/test_hostkeys.py::HostKeysTabsTest::test_load tests/test_hostkeys.py::HostKeysTest::test_add tests/test_hostkeys.py::HostKeysTest::test_dict tests/test_hostkeys.py::HostKeysTest::test_dict_set tests/test_hostkeys.py::HostKeysTest::test_load tests/test_pkey.py::KeyTest::test_load_ecdsa_256 tests/test_pkey.py::KeyTest::test_load_ecdsa_384 tests/test_pkey.py::KeyTest::test_load_ecdsa_521 tests/test_pkey.py::KeyTest::test_load_ecdsa_password_256 tests/test_pkey.py::KeyTest::test_load_ecdsa_password_384 tests/test_pkey.py::KeyTest::test_load_ecdsa_password_521 tests/test_pkey.py::KeyTest::test_load_openssh_format_EC_key tests/test_pkey.py::KeyTest::test_load_openssh_format_RSA_key tests/test_pkey.py::KeyTest::test_load_rsa tests/test_pkey.py::KeyTest::test_load_rsa_password tests/test_util.py::UtilTest::test_host_keys -xvs
+
+```
+docker: invalid reference format
+
+Run 'docker run --help' for more information
+<exited with exit code 125>
+```
+
+
+---
+
+<sub>⏱️ 45s</sub>
+
+### 💬 Copilot
+
+I found the fingerprint code that changed recently; I’m checking whether the regression is an API mismatch rather than the signing logic itself.
+
+---
+
+<sub>⏱️ 45s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/pkey.py.**
+
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/pkey.py (lines 1-260)
+
+<details>
+<summary>260 lines</summary>
+
+```
+1. # Copyright (C) 2003-2007  Robey Pointer <robeypointer@gmail.com>
+2. #
+3. # This file is part of paramiko.
+4. #
+5. # Paramiko is free software; you can redistribute it and/or modify it under the
+6. # terms of the GNU Lesser General Public License as published by the Free
+7. # Software Foundation; either version 2.1 of the License, or (at your option)
+8. # any later version.
+9. #
+10. # Paramiko is distributed in the hope that it will be useful, but WITHOUT ANY
+11. # WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR
+12. # A PARTICULAR PURPOSE.  See the GNU Lesser General Public License for more
+13. # details.
+14. #
+15. # You should have received a copy of the GNU Lesser General Public License
+16. # along with Paramiko; if not, write to the Free Software Foundation, Inc.,
+17. # 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301 USA.
+18. 
+19. """
+20. Common API for all public keys.
+21. """
+22. 
+23. import base64
+24. from base64 import encodebytes, decodebytes
+25. from binascii import unhexlify
+26. import os
+27. from pathlib import Path
+28. from hashlib import md5, sha256
+29. import re
+30. import struct
+31. 
+32. import bcrypt
+33. 
+34. from cryptography.hazmat.backends import default_backend
+35. from cryptography.hazmat.primitives import padding, serialization
+36. from cryptography.hazmat.primitives.ciphers import algorithms, modes, Cipher
+37. from cryptography.hazmat.primitives import asymmetric
+38. 
+39. from paramiko import util
+40. from paramiko.util import u, b
+41. from paramiko.common import o600
+42. from paramiko.ssh_exception import SSHException, PasswordRequiredException
+43. from paramiko.message import Message
+44. 
+45. 
+46. # TripleDES is moving from `cryptography.hazmat.primitives.ciphers.algorithms`
+47. # in cryptography>=43.0.0 to `cryptography.hazmat.decrepit.ciphers.algorithms`
+48. # It will be removed from `cryptography.hazmat.primitives.ciphers.algorithms`
+49. # in cryptography==48.0.0.
+50. #
+51. # Source References:
+52. # - https://github.com/pyca/cryptography/commit/722a6393e61b3ac
+53. # - https://github.com/pyca/cryptography/pull/11407/files
+54. try:
+55.     from cryptography.hazmat.decrepit.ciphers.algorithms import TripleDES
+56. except ImportError:
+57.     from cryptography.hazmat.primitives.ciphers.algorithms import TripleDES
+58. 
+59. 
+60. OPENSSH_AUTH_MAGIC = b"openssh-key-v1\x00"
+61. 
+62. 
+63. def _unpad_openssh(data):
+64.     # At the moment, this is only used for unpadding private keys on disk. This
+65.     # really ought to be made constant time (possibly by upstreaming this logic
+66.     # into pyca/cryptography).
+67.     padding_length = data[-1]
+68.     if 0x20 <= padding_length < 0x7F:
+69.         return data  # no padding, last byte part comment (printable ascii)
+70.     if padding_length > 15:
+71.         raise SSHException("Invalid key")
+72.     for i in range(padding_length):
+73.         if data[i - padding_length] != i + 1:
+74.             raise SSHException("Invalid key")
+75.     return data[:-padding_length]
+76. 
+77. 
+78. class UnknownKeyType(Exception):
+79.     """
+80.     An unknown public/private key algorithm was attempted to be read.
+81.     """
+82. 
+83.     def __init__(self, key_type=None, key_bytes=None):
+84.         self.key_type = key_type
+85.         self.key_bytes = key_bytes
+86. 
+87.     def __str__(self):
+88.         return f"UnknownKeyType(type={self.key_type!r}, bytes=<{len(self.key_bytes)}>)"  # noqa
+89. 
+90. 
+91. class PKey:
+92.     """
+93.     Base class for public keys.
+94. 
+95.     Also includes some "meta" level convenience constructors such as
+96.     `.from_type_string`.
+97.     """
+98. 
+99.     # Hash algorithm used for key fingerprinting. SHA-256 is the modern
+100.     # default, matching OpenSSH's current behavior.
+101.     HASH_ALGORITHM = sha256
+102. 
+103.     # known encryption types for private key files:
+104.     _CIPHER_TABLE = {
+105.         "AES-128-CBC": {
+106.             "cipher": algorithms.AES,
+107.             "keysize": 16,
+108.             "blocksize": 16,
+109.             "mode": modes.CBC,
+110.         },
+111.         "AES-256-CBC": {
+112.             "cipher": algorithms.AES,
+113.             "keysize": 32,
+114.             "blocksize": 16,
+115.             "mode": modes.CBC,
+116.         },
+117.         "DES-EDE3-CBC": {
+118.             "cipher": TripleDES,
+119.             "keysize": 24,
+120.             "blocksize": 8,
+121.             "mode": modes.CBC,
+122.         },
+123.     }
+124.     _PRIVATE_KEY_FORMAT_ORIGINAL = 1
+125.     _PRIVATE_KEY_FORMAT_OPENSSH = 2
+126.     BEGIN_TAG = re.compile(r"^-{5}BEGIN (RSA|EC|OPENSSH) PRIVATE KEY-{5}\s*$")
+127.     END_TAG = re.compile(r"^-{5}END (RSA|EC|OPENSSH) PRIVATE KEY-{5}\s*$")
+128. 
+129.     @staticmethod
+130.     def from_path(path, passphrase=None):
+131.         """
+132.         Attempt to instantiate appropriate key subclass from given file path.
+133. 
+134.         :param Path path: The path to load (may also be a `str`).
+135. 
+136.         :returns:
+137.             A `PKey` subclass instance.
+138. 
+139.         :raises:
+140.             `UnknownKeyType`, if our crypto backend doesn't know this key type.
+141. 
+142.         .. versionadded:: 3.2
+143.         """
+144.         # TODO: make sure sphinx is reading Path right in param list...
+145. 
+146.         # Lazy import to avoid circular import issues
+147.         from paramiko import RSAKey, Ed25519Key, ECDSAKey
+148. 
+149.         # Normalize to string, as cert suffix isn't quite an extension, so
+150.         # pathlib isn't useful for this.
+151.         path = str(path)
+152. 
+153.         # Sort out cert vs key, i.e. it is 'legal' to hand this kind of API
+154.         # /either/ the key /or/ the cert, when there is a key/cert pair.
+155.         cert_suffix = "-cert.pub"
+156.         if str(path).endswith(cert_suffix):
+157.             key_path = path[: -len(cert_suffix)]
+158.             cert_path = path
+159.         else:
+160.             key_path = path
+161.             cert_path = path + cert_suffix
+162. 
+163.         key_path = Path(key_path).expanduser()
+164.         cert_path = Path(cert_path).expanduser()
+165. 
+166.         data = key_path.read_bytes()
+167.         # Like OpenSSH, try modern/OpenSSH-specific key load first
+168.         try:
+169.             loaded = serialization.load_ssh_private_key(
+170.                 data=data, password=passphrase
+171.             )
+172.         # Then fall back to assuming legacy PEM type
+173.         except ValueError:
+174.             loaded = serialization.load_pem_private_key(
+175.                 data=data, password=passphrase
+176.             )
+177.         # TODO Python 3.10: match statement? (NOTE: we cannot use a dict
+178.         # because the results from the loader are literal backend, eg openssl,
+179.         # private classes, so isinstance tests work but exact 'x class is y'
+180.         # tests will not work)
+181.         # TODO: leverage already-parsed/math'd obj to avoid duplicate cpu
+182.         # cycles? seemingly requires most of our key subclasses to be rewritten
+183.         # to be cryptography-object-forward. this is still likely faster than
+184.         # the old SSHClient code that just tried instantiating every class!
+185.         key_class = None
+186.         if isinstance(loaded, asymmetric.rsa.RSAPrivateKey):
+187.             key_class = RSAKey
+188.         elif isinstance(loaded, asymmetric.ed25519.Ed25519PrivateKey):
+189.             key_class = Ed25519Key
+190.         elif isinstance(loaded, asymmetric.ec.EllipticCurvePrivateKey):
+191.             key_class = ECDSAKey
+192.         else:
+193.             raise UnknownKeyType(key_bytes=data, key_type=loaded.__class__)
+194.         with key_path.open() as fd:
+195.             key = key_class.from_private_key(fd, password=passphrase)
+196.         if cert_path.exists():
+197.             # load_certificate can take Message, path-str, or value-str
+198.             key.load_certificate(str(cert_path))
+199.         return key
+200. 
+201.     @staticmethod
+202.     def from_type_string(key_type, key_bytes):
+203.         """
+204.         Given type `str` & raw `bytes`, return a `PKey` subclass instance.
+205. 
+206.         For example, ``PKey.from_type_string("ssh-ed25519", <public bytes>)``
+207.         will (if successful) return a new `.Ed25519Key`.
+208. 
+209.         :param str key_type:
+210.             The key type, eg ``"ssh-ed25519"``.
+211.         :param bytes key_bytes:
+212.             The raw byte data forming the key material, as expected by
+213.             subclasses' ``data`` parameter.
+214. 
+215.         :returns:
+216.             A `PKey` subclass instance.
+217. 
+218.         :raises:
+219.             `UnknownKeyType`, if no registered classes knew about this type.
+220. 
+221.         .. versionadded:: 3.2
+222.         """
+223.         from paramiko import key_classes
+224. 
+225.         for key_class in key_classes:
+226.             if key_type in key_class.identifiers():
+227.                 # TODO: needs to passthru things like passphrase
+228.                 return key_class(data=key_bytes)
+229.         raise UnknownKeyType(key_type=key_type, key_bytes=key_bytes)
+230. 
+231.     @classmethod
+232.     def identifiers(cls):
+233.         """
+234.         returns an iterable of key format/name strings this class can handle.
+235. 
+236.         Most classes only have a single identifier, and thus this default
+237.         implementation suffices; see `.ECDSAKey` for one example of an
+238.         override.
+239.         """
+240.         return [cls.name]
+241. 
+242.     # TODO 4.0: make this and subclasses consistent, some of our own
+243.     # classmethods even assume kwargs we don't define!
+244.     # TODO 4.0: prob also raise NotImplementedError instead of pass'ing; the
+245.     # contract is pretty obviously that you need to handle msg/data/filename
+246.     # appropriately. (If 'pass' is a concession to testing, see about doing the
+247.     # work to fix the tests instead)
+248.     def __init__(self, msg=None, data=None):
+249.         """
+250.         Create a new instance of this public key type.  If ``msg`` is given,
+251.         the key's public part(s) will be filled in from the message.  If
+252.         ``data`` is given, the key's public part(s) will be filled in from
+253.         the string.
+254. 
+255.         :param .Message msg:
+256.             an optional SSH `.Message` containing a public key of this type.
+257.         :param bytes data:
+258.             optional, the bytes of a public key of this type
+259. 
+260.         :raises: `.SSHException` --
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 45s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/agent.py.**
+
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/agent.py (lines 1-220)
+
+<details>
+<summary>220 lines</summary>
+
+```
+1. # Copyright (C) 2003-2007  John Rochester <john@jrochester.org>
+2. #
+3. # This file is part of paramiko.
+4. #
+5. # Paramiko is free software; you can redistribute it and/or modify it under the
+6. # terms of the GNU Lesser General Public License as published by the Free
+7. # Software Foundation; either version 2.1 of the License, or (at your option)
+8. # any later version.
+9. #
+10. # Paramiko is distributed in the hope that it will be useful, but WITHOUT ANY
+11. # WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR
+12. # A PARTICULAR PURPOSE.  See the GNU Lesser General Public License for more
+13. # details.
+14. #
+15. # You should have received a copy of the GNU Lesser General Public License
+16. # along with Paramiko; if not, write to the Free Software Foundation, Inc.,
+17. # 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301 USA.
+18. 
+19. """
+20. SSH Agent interface
+21. """
+22. 
+23. import os
+24. import socket
+25. import struct
+26. import sys
+27. import threading
+28. import time
+29. import tempfile
+30. import stat
+31. from logging import DEBUG
+32. from select import select
+33. from paramiko.common import io_sleep, byte_chr
+34. 
+35. from paramiko.ssh_exception import SSHException, AuthenticationException
+36. from paramiko.message import Message
+37. from paramiko.pkey import PKey, UnknownKeyType
+38. from paramiko.util import asbytes, get_logger
+39. 
+40. cSSH2_AGENTC_REQUEST_IDENTITIES = byte_chr(11)
+41. SSH2_AGENT_IDENTITIES_ANSWER = 12
+42. cSSH2_AGENTC_SIGN_REQUEST = byte_chr(13)
+43. SSH2_AGENT_SIGN_RESPONSE = 14
+44. 
+45. SSH_AGENT_RSA_SHA2_256 = 2
+46. SSH_AGENT_RSA_SHA2_512 = 4
+47. # NOTE: RFC mildly confusing; while these flags are OR'd together, OpenSSH at
+48. # least really treats them like "AND"s, in the sense that if it finds the
+49. # SHA256 flag set it won't continue looking at the SHA512 one; it
+50. # short-circuits right away.
+51. # Thus, we never want to eg submit 6 to say "either's good".
+52. ALGORITHM_FLAG_MAP = {
+53.     "rsa-sha2-256": SSH_AGENT_RSA_SHA2_256,
+54.     "rsa-sha2-512": SSH_AGENT_RSA_SHA2_512,
+55. }
+56. for key, value in list(ALGORITHM_FLAG_MAP.items()):
+57.     ALGORITHM_FLAG_MAP[f"{key}-cert-v01@openssh.com"] = value
+58. 
+59. 
+60. # TODO 4.0: rename all these - including making some of their methods public?
+61. class AgentSSH:
+62.     def __init__(self):
+63.         self._conn = None
+64.         self._keys = ()
+65. 
+66.     def get_keys(self):
+67.         """
+68.         Return the list of keys available through the SSH agent, if any.  If
+69.         no SSH agent was running (or it couldn't be contacted), an empty list
+70.         will be returned.
+71. 
+72.         This method performs no IO, just returns the list of keys retrieved
+73.         when the connection was made.
+74. 
+75.         :return:
+76.             a tuple of `.AgentKey` objects representing keys available on the
+77.             SSH agent
+78.         """
+79.         return self._keys
+80. 
+81.     def _connect(self, conn):
+82.         self._conn = conn
+83.         ptype, result = self._send_message(cSSH2_AGENTC_REQUEST_IDENTITIES)
+84.         if ptype != SSH2_AGENT_IDENTITIES_ANSWER:
+85.             raise SSHException("could not get keys from ssh-agent")
+86.         keys = []
+87.         for i in range(result.get_int()):
+88.             keys.append(
+89.                 AgentKey(
+90.                     agent=self,
+91.                     blob=result.get_binary(),
+92.                     comment=result.get_text(),
+93.                 )
+94.             )
+95.         self._keys = tuple(keys)
+96. 
+97.     def _close(self):
+98.         if self._conn is not None:
+99.             self._conn.close()
+100.         self._conn = None
+101.         self._keys = ()
+102. 
+103.     def _send_message(self, msg):
+104.         msg = asbytes(msg)
+105.         self._conn.send(struct.pack(">I", len(msg)) + msg)
+106.         data = self._read_all(4)
+107.         msg = Message(self._read_all(struct.unpack(">I", data)[0]))
+108.         return ord(msg.get_byte()), msg
+109. 
+110.     def _read_all(self, wanted):
+111.         result = self._conn.recv(wanted)
+112.         while len(result) < wanted:
+113.             if len(result) == 0:
+114.                 raise SSHException("lost ssh-agent")
+115.             extra = self._conn.recv(wanted - len(result))
+116.             if len(extra) == 0:
+117.                 raise SSHException("lost ssh-agent")
+118.             result += extra
+119.         return result
+120. 
+121. 
+122. class AgentProxyThread(threading.Thread):
+123.     """
+124.     Class in charge of communication between two channels.
+125.     """
+126. 
+127.     def __init__(self, agent):
+128.         threading.Thread.__init__(self, target=self.run)
+129.         self._agent = agent
+130.         self._exit = False
+131. 
+132.     def run(self):
+133.         try:
+134.             (r, addr) = self.get_connection()
+135.             # Found that r should be either
+136.             # a socket from the socket library or None
+137.             self.__inr = r
+138.             # The address should be an IP address as a string? or None
+139.             self.__addr = addr
+140.             self._agent.connect()
+141.             if not isinstance(self._agent, int) and (
+142.                 self._agent._conn is None
+143.                 or not hasattr(self._agent._conn, "fileno")
+144.             ):
+145.                 raise AuthenticationException("Unable to connect to SSH agent")
+146.             self._communicate()
+147.         except:
+148.             # XXX Not sure what to do here ... raise or pass ?
+149.             raise
+150. 
+151.     def _communicate(self):
+152.         import fcntl
+153. 
+154.         oldflags = fcntl.fcntl(self.__inr, fcntl.F_GETFL)
+155.         fcntl.fcntl(self.__inr, fcntl.F_SETFL, oldflags | os.O_NONBLOCK)
+156.         while not self._exit:
+157.             events = select([self._agent._conn, self.__inr], [], [], 0.5)
+158.             for fd in events[0]:
+159.                 if self._agent._conn == fd:
+160.                     data = self._agent._conn.recv(512)
+161.                     if len(data) != 0:
+162.                         self.__inr.send(data)
+163.                     else:
+164.                         self._close()
+165.                         break
+166.                 elif self.__inr == fd:
+167.                     data = self.__inr.recv(512)
+168.                     if len(data) != 0:
+169.                         self._agent._conn.send(data)
+170.                     else:
+171.                         self._close()
+172.                         break
+173.             time.sleep(io_sleep)
+174. 
+175.     def _close(self):
+176.         self._exit = True
+177.         self.__inr.close()
+178.         self._agent._conn.close()
+179. 
+180. 
+181. class AgentLocalProxy(AgentProxyThread):
+182.     """
+183.     Class to be used when wanting to ask a local SSH Agent being
+184.     asked from a remote fake agent (so use a unix socket for ex.)
+185.     """
+186. 
+187.     def __init__(self, agent):
+188.         AgentProxyThread.__init__(self, agent)
+189. 
+190.     def get_connection(self):
+191.         """
+192.         Return a pair of socket object and string address.
+193. 
+194.         May block!
+195.         """
+196.         conn = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+197.         try:
+198.             conn.bind(self._agent._get_filename())
+199.             conn.listen(1)
+200.             (r, addr) = conn.accept()
+201.             return r, addr
+202.         except:
+203.             raise
+204. 
+205. 
+206. class AgentRemoteProxy(AgentProxyThread):
+207.     """
+208.     Class to be used when wanting to ask a remote SSH Agent
+209.     """
+210. 
+211.     def __init__(self, agent, chan):
+212.         AgentProxyThread.__init__(self, agent)
+213.         self.__chan = chan
+214. 
+215.     def get_connection(self):
+216.         return self.__chan, None
+217. 
+218. 
+219. def get_agent_connection():
+220.     """
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 45s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/client.py.**
+
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/client.py (lines 1-260)
+
+<details>
+<summary>260 lines</summary>
+
+```
+1. # Copyright (C) 2006-2007  Robey Pointer <robeypointer@gmail.com>
+2. #
+3. # This file is part of paramiko.
+4. #
+5. # Paramiko is free software; you can redistribute it and/or modify it under the
+6. # terms of the GNU Lesser General Public License as published by the Free
+7. # Software Foundation; either version 2.1 of the License, or (at your option)
+8. # any later version.
+9. #
+10. # Paramiko is distributed in the hope that it will be useful, but WITHOUT ANY
+11. # WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR
+12. # A PARTICULAR PURPOSE.  See the GNU Lesser General Public License for more
+13. # details.
+14. #
+15. # You should have received a copy of the GNU Lesser General Public License
+16. # along with Paramiko; if not, write to the Free Software Foundation, Inc.,
+17. # 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301 USA.
+18. 
+19. """
+20. SSH client & key policies
+21. """
+22. 
+23. from binascii import hexlify
+24. import getpass
+25. import inspect
+26. import os
+27. import socket
+28. import warnings
+29. from errno import ECONNREFUSED, EHOSTUNREACH
+30. 
+31. from paramiko.agent import Agent
+32. from paramiko.common import DEBUG
+33. from paramiko.config import SSH_PORT
+34. from paramiko.ecdsakey import ECDSAKey
+35. from paramiko.ed25519key import Ed25519Key
+36. from paramiko.hostkeys import HostKeys
+37. from paramiko.rsakey import RSAKey
+38. from paramiko.ssh_exception import (
+39.     SSHException,
+40.     BadHostKeyException,
+41.     NoValidConnectionsError,
+42. )
+43. from paramiko.transport import Transport
+44. from paramiko.util import ClosingContextManager
+45. 
+46. 
+47. class SSHClient(ClosingContextManager):
+48.     """
+49.     A high-level representation of a session with an SSH server.  This class
+50.     wraps `.Transport`, `.Channel`, and `.SFTPClient` to take care of most
+51.     aspects of authenticating and opening channels.  A typical use case is::
+52. 
+53.         client = SSHClient()
+54.         client.load_system_host_keys()
+55.         client.connect('ssh.example.com')
+56.         stdin, stdout, stderr = client.exec_command('ls -l')
+57. 
+58.     You may pass in explicit overrides for authentication and server host key
+59.     checking.  The default mechanism is to try to use local key files or an
+60.     SSH agent (if one is running).
+61. 
+62.     Instances of this class may be used as context managers.
+63. 
+64.     .. versionadded:: 1.6
+65.     """
+66. 
+67.     def __init__(self):
+68.         """
+69.         Create a new SSHClient.
+70.         """
+71.         self._system_host_keys = HostKeys()
+72.         self._host_keys = HostKeys()
+73.         self._host_keys_filename = None
+74.         self._log_channel = None
+75.         self._policy = RejectPolicy()
+76.         self._transport = None
+77.         self._agent = None
+78. 
+79.     def load_system_host_keys(self, filename=None):
+80.         """
+81.         Load host keys from a system (read-only) file.  Host keys read with
+82.         this method will not be saved back by `save_host_keys`.
+83. 
+84.         This method can be called multiple times.  Each new set of host keys
+85.         will be merged with the existing set (new replacing old if there are
+86.         conflicts).
+87. 
+88.         If ``filename`` is left as ``None``, an attempt will be made to read
+89.         keys from the user's local "known hosts" file, as used by OpenSSH,
+90.         and no exception will be raised if the file can't be read.  This is
+91.         probably only useful on posix.
+92. 
+93.         :param str filename: the filename to read, or ``None``
+94. 
+95.         :raises: ``IOError`` --
+96.             if a filename was provided and the file could not be read
+97.         """
+98.         if filename is None:
+99.             # try the user's .ssh key file, and mask exceptions
+100.             filename = os.path.expanduser("~/.ssh/known_hosts")
+101.             try:
+102.                 self._system_host_keys.load(filename)
+103.             except IOError:
+104.                 pass
+105.             return
+106.         self._system_host_keys.load(filename)
+107. 
+108.     def load_host_keys(self, filename):
+109.         """
+110.         Load host keys from a local host-key file.  Host keys read with this
+111.         method will be checked after keys loaded via `load_system_host_keys`,
+112.         but will be saved back by `save_host_keys` (so they can be modified).
+113.         The missing host key policy `.AutoAddPolicy` adds keys to this set and
+114.         saves them, when connecting to a previously-unknown server.
+115. 
+116.         This method can be called multiple times.  Each new set of host keys
+117.         will be merged with the existing set (new replacing old if there are
+118.         conflicts).  When automatically saving, the last hostname is used.
+119. 
+120.         :param str filename: the filename to read
+121. 
+122.         :raises: ``IOError`` -- if the filename could not be read
+123.         """
+124.         self._host_keys_filename = filename
+125.         self._host_keys.load(filename)
+126. 
+127.     def save_host_keys(self, filename):
+128.         """
+129.         Save the host keys back to a file.  Only the host keys loaded with
+130.         `load_host_keys` (plus any added directly) will be saved -- not any
+131.         host keys loaded with `load_system_host_keys`.
+132. 
+133.         :param str filename: the filename to save to
+134. 
+135.         :raises: ``IOError`` -- if the file could not be written
+136.         """
+137. 
+138.         # update local host keys from file (in case other SSH clients
+139.         # have written to the known_hosts file meanwhile.
+140.         if self._host_keys_filename is not None:
+141.             self.load_host_keys(self._host_keys_filename)
+142. 
+143.         with open(filename, "w") as f:
+144.             for hostname, keys in self._host_keys.items():
+145.                 for keytype, key in keys.items():
+146.                     f.write(
+147.                         "{} {} {}\n".format(
+148.                             hostname, keytype, key.get_base64()
+149.                         )
+150.                     )
+151. 
+152.     def get_host_keys(self):
+153.         """
+154.         Get the local `.HostKeys` object.  This can be used to examine the
+155.         local host keys or change them.
+156. 
+157.         :return: the local host keys as a `.HostKeys` object.
+158.         """
+159.         return self._host_keys
+160. 
+161.     def set_log_channel(self, name):
+162.         """
+163.         Set the channel for logging.  The default is ``"paramiko.transport"``
+164.         but it can be set to anything you want.
+165. 
+166.         :param str name: new channel name for logging
+167.         """
+168.         self._log_channel = name
+169. 
+170.     def set_missing_host_key_policy(self, policy):
+171.         """
+172.         Set policy to use when connecting to servers without a known host key.
+173. 
+174.         Specifically:
+175. 
+176.         * A **policy** is a "policy class" (or instance thereof), namely some
+177.           subclass of `.MissingHostKeyPolicy` such as `.RejectPolicy` (the
+178.           default), `.AutoAddPolicy`, `.WarningPolicy`, or a user-created
+179.           subclass.
+180.         * A host key is **known** when it appears in the client object's cached
+181.           host keys structures (those manipulated by `load_system_host_keys`
+182.           and/or `load_host_keys`).
+183. 
+184.         :param .MissingHostKeyPolicy policy:
+185.             the policy to use when receiving a host key from a
+186.             previously-unknown server
+187.         """
+188.         if inspect.isclass(policy):
+189.             policy = policy()
+190.         self._policy = policy
+191. 
+192.     def _families_and_addresses(self, hostname, port):
+193.         """
+194.         Yield pairs of address families and addresses to try for connecting.
+195. 
+196.         :param str hostname: the server to connect to
+197.         :param int port: the server port to connect to
+198.         :returns: Yields an iterable of ``(family, address)`` tuples
+199.         """
+200.         guess = True
+201.         addrinfos = socket.getaddrinfo(
+202.             hostname, port, socket.AF_UNSPEC, socket.SOCK_STREAM
+203.         )
+204.         for (family, socktype, proto, canonname, sockaddr) in addrinfos:
+205.             if socktype == socket.SOCK_STREAM:
+206.                 yield family, sockaddr
+207.                 guess = False
+208. 
+209.         # some OS like AIX don't indicate SOCK_STREAM support, so just
+210.         # guess. :(  We only do this if we did not get a single result marked
+211.         # as socktype == SOCK_STREAM.
+212.         if guess:
+213.             for family, _, _, _, sockaddr in addrinfos:
+214.                 yield family, sockaddr
+215. 
+216.     def connect(
+217.         self,
+218.         hostname,
+219.         port=SSH_PORT,
+220.         username=None,
+221.         password=None,
+222.         pkey=None,
+223.         key_filename=None,
+224.         timeout=None,
+225.         allow_agent=True,
+226.         look_for_keys=True,
+227.         compress=False,
+228.         sock=None,
+229.         gss_auth=False,
+230.         gss_kex=False,
+231.         gss_deleg_creds=True,
+232.         gss_host=None,
+233.         banner_timeout=None,
+234.         auth_timeout=None,
+235.         channel_timeout=None,
+236.         gss_trust_dns=True,
+237.         passphrase=None,
+238.         disabled_algorithms=None,
+239.         transport_factory=None,
+240.         auth_strategy=None,
+241.     ):
+242.         """
+243.         Connect to an SSH server and authenticate to it.  The server's host key
+244.         is checked against the system host keys (see `load_system_host_keys`)
+245.         and any local host keys (`load_host_keys`).  If the server's hostname
+246.         is not found in either set of host keys, the missing host key policy
+247.         is used (see `set_missing_host_key_policy`).  The default policy is
+248.         to reject the key and raise an `.SSHException`.
+249. 
+250.         Authentication is attempted in the following order of priority:
+251. 
+252.             - The ``pkey`` or ``key_filename`` passed in (if any)
+253. 
+254.               - ``key_filename`` may contain OpenSSH public certificate paths
+255.                 as well as regular private-key paths; when files ending in
+256.                 ``-cert.pub`` are found, they are assumed to match a private
+257.                 key, and both components will be loaded. (The private key
+258.                 itself does *not* need to be listed in ``key_filename`` for
+259.                 this to occur - *just* the certificate.)
+260.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 49s</sub>
+
+### ✅ `bash`
+
+**Run focused failing tests**
+
+$ cd /tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo && docker exec bugbash-40d98504 bash -lc 'cd /repo && python3 -m pytest tests/test_pkey.py::KeyTest::test_load_rsa tests/test_client.py::SSHClientTest::test_client_rsa -xvs'
+
+<details>
+<summary>25 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.9.25, pytest-8.4.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pytest.ini
+plugins: xdist-3.8.0, relaxed-2.0.2
+collecting ... collected 2 items
+
+Key
+
+    load rsa
+
+=================================== FAILURES ===================================
+____________________________ KeyTest.test_load_rsa _____________________________
+
+self = <tests.test_pkey.KeyTest testMethod=test_load_rsa>
+
+    def test_load_rsa(self):
+        key = RSAKey.from_private_key_file(_support("rsa.key"))
+        self.assertEqual("ssh-rsa", key.get_name())
+        exp_rsa = b(FINGER_RSA.split()[1].replace(":", ""))
+        my_rsa = hexlify(key.get_fingerprint())
+>       self.assertEqual(exp_rsa, my_rsa)
+E       AssertionError: b'60733844cb5186657fdedaa22b5a57d5' != b'3a134bdfdd5dfdb79e167c71835f00c165584c01f0c3e0f8763104ec2a346278'
+
+tests/test_pkey.py:142: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_pkey.py::KeyTest::test_load_rsa - AssertionError: b'6073384...
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+============================== 1 failed in 0.10s ===============================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 55s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/pkey.py.**
+
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/pkey.py (lines 260-520)
+
+<details>
+<summary>261 lines</summary>
+
+```
+260.         :raises: `.SSHException` --
+261.             if a key cannot be created from the ``data`` or ``msg`` given, or
+262.             no key was passed in.
+263.         """
+264.         pass
+265. 
+266.     # TODO: arguably this might want to be __str__ instead? ehh
+267.     # TODO: ditto the interplay between showing class name (currently we just
+268.     # say PKey writ large) and algorithm (usually == class name, but not
+269.     # always, also sometimes shows certificate-ness)
+270.     # TODO: if we do change it, we also want to tweak eg AgentKey, as it
+271.     # currently displays agent-ness with a suffix
+272.     def __repr__(self):
+273.         comment = ""
+274.         # Works for AgentKey, may work for others?
+275.         if hasattr(self, "comment") and self.comment:
+276.             comment = f", comment={self.comment!r}"
+277.         return f"PKey(alg={self.algorithm_name}, bits={self.get_bits()}, fp={self.fingerprint}{comment})"  # noqa
+278. 
+279.     # TODO 4.0: just merge into __bytes__ (everywhere)
+280.     def asbytes(self):
+281.         """
+282.         Return a string of an SSH `.Message` made up of the public part(s) of
+283.         this key.  This string is suitable for passing to `__init__` to
+284.         re-create the key object later.
+285.         """
+286.         return bytes()
+287. 
+288.     def __bytes__(self):
+289.         return self.asbytes()
+290. 
+291.     def __eq__(self, other):
+292.         return isinstance(other, PKey) and self._fields == other._fields
+293. 
+294.     def __hash__(self):
+295.         return hash(self._fields)
+296. 
+297.     @property
+298.     def _fields(self):
+299.         raise NotImplementedError
+300. 
+301.     def get_name(self):
+302.         """
+303.         Return the name of this private key implementation.
+304. 
+305.         :return:
+306.             name of this private key type, in SSH terminology, as a `str` (for
+307.             example, ``"ssh-rsa"``).
+308.         """
+309.         return ""
+310. 
+311.     @property
+312.     def algorithm_name(self):
+313.         """
+314.         Return the key algorithm identifier for this key.
+315. 
+316.         Similar to `get_name`, but aimed at pure algorithm name instead of SSH
+317.         protocol field value.
+318.         """
+319.         # Nuke the leading 'ssh-'
+320.         # TODO in Python 3.9: use .removeprefix()
+321.         name = self.get_name().replace("ssh-", "")
+322.         # Trim any cert suffix (but leave the -cert, as OpenSSH does)
+323.         cert_tail = "-cert-v01@openssh.com"
+324.         if cert_tail in name:
+325.             name = name.replace(cert_tail, "-cert")
+326.         # Nuke any eg ECDSA suffix, OpenSSH does basically this too.
+327.         else:
+328.             name = name.split("-")[0]
+329.         return name.upper()
+330. 
+331.     def get_bits(self):
+332.         """
+333.         Return the number of significant bits in this key.  This is useful
+334.         for judging the relative security of a key.
+335. 
+336.         :return: bits in the key (as an `int`)
+337.         """
+338.         # TODO 4.0: raise NotImplementedError, 0 is unlikely to ever be
+339.         # _correct_ and nothing in the critical path seems to use this.
+340.         return 0
+341. 
+342.     def can_sign(self):
+343.         """
+344.         Return ``True`` if this key has the private part necessary for signing
+345.         data.
+346.         """
+347.         return False
+348. 
+349.     def get_fingerprint(self):
+350.         """
+351.         Return a hash fingerprint of the public part of this key.  Nothing
+352.         secret is revealed.
+353. 
+354.         Uses the algorithm specified by :attr:`HASH_ALGORITHM`, which defaults
+355.         to SHA-256 for modern security standards.
+356. 
+357.         :return:
+358.             binary digest `bytes` of the key fingerprint.
+359. 
+360.         .. versionchanged:: 4.0
+361.             Default algorithm changed from MD5 to SHA-256. Override
+362.             ``HASH_ALGORITHM`` on the class to restore MD5 if needed.
+363.         """
+364.         return self.HASH_ALGORITHM(self.asbytes()).digest()
+365. 
+366.     @property
+367.     def fingerprint(self):
+368.         """
+369.         Modern fingerprint property designed to be comparable to OpenSSH.
+370. 
+371.         Currently only does SHA256 (the OpenSSH default).
+372. 
+373.         .. versionadded:: 3.2
+374.         """
+375.         hashy = sha256(bytes(self))
+376.         hash_name = hashy.name.upper()
+377.         b64ed = encodebytes(hashy.digest())
+378.         cleaned = u(b64ed).strip().rstrip("=")  # yes, OpenSSH does this too!
+379.         return f"{hash_name}:{cleaned}"
+380. 
+381.     def get_base64(self):
+382.         """
+383.         Return a base64 string containing the public part of this key.  Nothing
+384.         secret is revealed.  This format is compatible with that used to store
+385.         public key files or recognized host keys.
+386. 
+387.         :return: a base64 `string <str>` containing the public part of the key.
+388.         """
+389.         return u(encodebytes(self.asbytes())).replace("\n", "")
+390. 
+391.     def sign_ssh_data(self, data, algorithm=None):
+392.         """
+393.         Sign a blob of data with this private key, and return a `.Message`
+394.         representing an SSH signature message.
+395. 
+396.         :param bytes data:
+397.             the data to sign.
+398.         :param str algorithm:
+399.             the signature algorithm to use, if different from the key's
+400.             internal name. Default: ``None``.
+401.         :return: an SSH signature `message <.Message>`.
+402. 
+403.         .. versionchanged:: 2.9
+404.             Added the ``algorithm`` kwarg.
+405.         """
+406.         return bytes()
+407. 
+408.     def verify_ssh_sig(self, data, msg):
+409.         """
+410.         Given a blob of data, and an SSH message representing a signature of
+411.         that data, verify that it was signed with this key.
+412. 
+413.         :param bytes data: the data that was signed.
+414.         :param .Message msg: an SSH signature message
+415.         :return:
+416.             ``True`` if the signature verifies correctly; ``False`` otherwise.
+417.         """
+418.         return False
+419. 
+420.     @classmethod
+421.     def from_private_key_file(cls, filename, password=None):
+422.         """
+423.         Create a key object by reading a private key file.  If the private
+424.         key is encrypted and ``password`` is not ``None``, the given password
+425.         will be used to decrypt the key (otherwise `.PasswordRequiredException`
+426.         is thrown).  Through the magic of Python, this factory method will
+427.         exist in all subclasses of PKey (such as `.RSAKey`), but
+428.         is useless on the abstract PKey class.
+429. 
+430.         :param str filename: name of the file to read
+431.         :param str password:
+432.             an optional password to use to decrypt the key file, if it's
+433.             encrypted
+434.         :return: a new `.PKey` based on the given private key
+435. 
+436.         :raises: ``IOError`` -- if there was an error reading the file
+437.         :raises: `.PasswordRequiredException` -- if the private key file is
+438.             encrypted, and ``password`` is ``None``
+439.         :raises: `.SSHException` -- if the key file is invalid
+440.         """
+441.         key = cls(filename=filename, password=password)
+442.         return key
+443. 
+444.     @classmethod
+445.     def from_private_key(cls, file_obj, password=None):
+446.         """
+447.         Create a key object by reading a private key from a file (or file-like)
+448.         object.  If the private key is encrypted and ``password`` is not
+449.         ``None``, the given password will be used to decrypt the key (otherwise
+450.         `.PasswordRequiredException` is thrown).
+451. 
+452.         :param file_obj: the file-like object to read from
+453.         :param str password:
+454.             an optional password to use to decrypt the key, if it's encrypted
+455.         :return: a new `.PKey` based on the given private key
+456. 
+457.         :raises: ``IOError`` -- if there was an error reading the key
+458.         :raises: `.PasswordRequiredException` --
+459.             if the private key file is encrypted, and ``password`` is ``None``
+460.         :raises: `.SSHException` -- if the key file is invalid
+461.         """
+462.         key = cls(file_obj=file_obj, password=password)
+463.         return key
+464. 
+465.     def write_private_key_file(self, filename, password=None):
+466.         """
+467.         Write private key contents into a file.  If the password is not
+468.         ``None``, the key is encrypted before writing.
+469. 
+470.         :param str filename: name of the file to write
+471.         :param str password:
+472.             an optional password to use to encrypt the key file
+473. 
+474.         :raises: ``IOError`` -- if there was an error writing the file
+475.         :raises: `.SSHException` -- if the key is invalid
+476.         """
+477.         raise Exception("Not implemented in PKey")
+478. 
+479.     def write_private_key(self, file_obj, password=None):
+480.         """
+481.         Write private key contents into a file (or file-like) object.  If the
+482.         password is not ``None``, the key is encrypted before writing.
+483. 
+484.         :param file_obj: the file-like object to write into
+485.         :param str password: an optional password to use to encrypt the key
+486. 
+487.         :raises: ``IOError`` -- if there was an error writing to the file
+488.         :raises: `.SSHException` -- if the key is invalid
+489.         """
+490.         # TODO 4.0: NotImplementedError (plus everywhere else in here)
+491.         raise Exception("Not implemented in PKey")
+492. 
+493.     def _read_private_key_file(self, tag, filename, password=None):
+494.         """
+495.         Read an SSH2-format private key file, looking for a string of the type
+496.         ``"BEGIN xxx PRIVATE KEY"`` for some ``xxx``, base64-decode the text we
+497.         find, and return it as a string.  If the private key is encrypted and
+498.         ``password`` is not ``None``, the given password will be used to
+499.         decrypt the key (otherwise `.PasswordRequiredException` is thrown).
+500. 
+501.         :param str tag:
+502.             ``"RSA"`` (or etc), the tag used to mark the data block.
+503.         :param str filename:
+504.             name of the file to read.
+505.         :param str password:
+506.             an optional password to use to decrypt the key file, if it's
+507.             encrypted.
+508.         :return:
+509.             the `bytes` that make up the private key.
+510. 
+511.         :raises: ``IOError`` -- if there was an error reading the file.
+512.         :raises: `.PasswordRequiredException` -- if the private key file is
+513.             encrypted, and ``password`` is ``None``.
+514.         :raises: `.SSHException` -- if the key file is invalid.
+515.         """
+516.         with open(filename, "r") as f:
+517.             data = self._read_private_key(tag, f, password)
+518.         return data
+519. 
+520.     def _read_private_key(self, tag, f, password=None):
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 55s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "HASH_ALGORITHM|get_fingerprint\\(|fingerprint\\)",
+  "path": "/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko",
+  "output_mode": "content",
+  "n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>11 lines</summary>
+
+```
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/client.py:            hexlify(key.get_fingerprint()), key_path
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/client.py:                        hexlify(pkey.get_fingerprint())
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/client.py:                    id_ = hexlify(key.get_fingerprint())
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/client.py:                key.get_name(), hostname, hexlify(key.get_fingerprint())
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/client.py:                key.get_name(), hostname, hexlify(key.get_fingerprint())
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/client.py:                key.get_name(), hostname, hexlify(key.get_fingerprint())
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/pkey.py:    HASH_ALGORITHM = sha256
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/pkey.py:    def get_fingerprint(self):
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/pkey.py:        Uses the algorithm specified by :attr:`HASH_ALGORITHM`, which defaults
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/pkey.py:            ``HASH_ALGORITHM`` on the class to restore MD5 if needed.
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/pkey.py:        return self.HASH_ALGORITHM(self.asbytes()).digest()
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 56s</sub>
+
+### ✅ `bash`
+
+**Inspect blame for fingerprint code**
+
+$ cd /tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo && git --no-pager blame -L 95,110 paramiko/pkey.py && echo '---' && git --no-pager blame -L 330,390 paramiko/pkey.py
+
+<details>
+<summary>79 lines</summary>
+
+```
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000  95)     Also includes some "meta" level convenience constructors such as
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000  96)     `.from_type_string`.
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000  97)     """
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000  98) 
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000  99)     # Hash algorithm used for key fingerprinting. SHA-256 is the modern
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000 100)     # default, matching OpenSSH's current behavior.
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000 101)     HASH_ALGORITHM = sha256
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000 102) 
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000 103)     # known encryption types for private key files:
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000 104)     _CIPHER_TABLE = {
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000 105)         "AES-128-CBC": {
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000 106)             "cipher": algorithms.AES,
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000 107)             "keysize": 16,
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000 108)             "blocksize": 16,
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000 109)             "mode": modes.CBC,
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000 110)         },
+---
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000 330) 
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000 331)     def get_bits(self):
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000 332)         """
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000 333)         Return the number of significant bits in this key.  This is useful
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000 334)         for judging the relative security of a key.
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000 335) 
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000 336)         :return: bits in the key (as an `int`)
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000 337)         """
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000 338)         # TODO 4.0: raise NotImplementedError, 0 is unlikely to ever be
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000 339)         # _correct_ and nothing in the critical path seems to use this.
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000 340)         return 0
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000 341) 
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000 342)     def can_sign(self):
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000 343)         """
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000 344)         Return ``True`` if this key has the private part necessary for signing
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000 345)         data.
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000 346)         """
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000 347)         return False
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000 348) 
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000 349)     def get_fingerprint(self):
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000 350)         """
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000 351)         Return a hash fingerprint of the public part of this key.  Nothing
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000 352)         secret is revealed.
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000 353) 
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000 354)         Uses the algorithm specified by :attr:`HASH_ALGORITHM`, which defaults
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000 355)         to SHA-256 for modern security standards.
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000 356) 
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000 357)         :return:
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000 358)             binary digest `bytes` of the key fingerprint.
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000 359) 
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000 360)         .. versionchanged:: 4.0
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000 361)             Default algorithm changed from MD5 to SHA-256. Override
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000 362)             ``HASH_ALGORITHM`` on the class to restore MD5 if needed.
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000 363)         """
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000 364)         return self.HASH_ALGORITHM(self.asbytes()).digest()
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000 365) 
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000 366)     @property
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000 367)     def fingerprint(self):
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000 368)         """
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000 369)         Modern fingerprint property designed to be comparable to OpenSSH.
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000 370) 
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000 371)         Currently only does SHA256 (the OpenSSH default).
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000 372) 
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000 373)         .. versionadded:: 3.2
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000 374)         """
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000 375)         hashy = sha256(bytes(self))
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000 376)         hash_name = hashy.name.upper()
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000 377)         b64ed = encodebytes(hashy.digest())
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000 378)         cleaned = u(b64ed).strip().rstrip("=")  # yes, OpenSSH does this too!
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000 379)         return f"{hash_name}:{cleaned}"
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000 380) 
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000 381)     def get_base64(self):
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000 382)         """
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000 383)         Return a base64 string containing the public part of this key.  Nothing
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000 384)         secret is revealed.  This format is compatible with that used to store
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000 385)         public key files or recognized host keys.
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000 386) 
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000 387)         :return: a base64 `string <str>` containing the public part of the key.
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000 388)         """
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000 389)         return u(encodebytes(self.asbytes())).replace("\n", "")
+^668df4f (Copilot CLI 2026-04-22 05:37:12 +0000 390)
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 16s</sub>
+
+### 💬 Copilot
+
+I’ve confirmed the regression: a legacy raw fingerprint API was switched to SHA256, breaking longstanding callers that still expect MD5 bytes.
+
+---
+
+<sub>⏱️ 1m 16s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/pkey.py\n@@\n-    # Hash algorithm used for key fingerprinting. SHA-256 is the modern\n-    # default, matching OpenSSH's current behavior.\n-    HASH_ALGORITHM = sha256\n+    # get_fingerprint() is a legacy API and intentionally remains MD5 for\n+    # compatibility. Use .fingerprint for the modern OpenSSH-style SHA256 form.\n+    HASH_ALGORITHM = md5\n@@\n     def get_fingerprint(self):\n         \"\"\"\n         Return a hash fingerprint of the public part of this key.  Nothing\n         secret is revealed.\n \n-        Uses the algorithm specified by :attr:`HASH_ALGORITHM`, which defaults\n-        to SHA-256 for modern security standards.\n+        Uses the algorithm specified by :attr:`HASH_ALGORITHM`, which defaults\n+        to MD5 for compatibility with older Paramiko releases.\n \n         :return:\n             binary digest `bytes` of the key fingerprint.\n \n-        .. versionchanged:: 4.0\n-            Default algorithm changed from MD5 to SHA-256. Override\n-            ``HASH_ALGORITHM`` on the class to restore MD5 if needed.\n+        .. note::\n+            For an OpenSSH-style SHA256 fingerprint string, use\n+            `~PKey.fingerprint`.\n         \"\"\"\n         return self.HASH_ALGORITHM(self.asbytes()).digest()\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo/paramiko/pkey.py
+```
+
+
+---
+
+<sub>⏱️ 1m 22s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Add File: /mnt/batch/tasks/workitems/adfv2-test_gen_rubric/job-1/7522fd1c-b613-4dd3-937e-b9dcb4ee049d/wd/.copilot/session-state/b8df5028-85ef-4dee-a270-8630efe48ec4/plan.md\n+1. Inspect the key fingerprint/authentication code paths to identify the regression.\n+2. Apply the smallest compatibility fix in Paramiko's key API.\n+3. Run the required containerized pytest selection and confirm the patch is clean.\n*** End Patch\n"
+```
+
+</details>
+
+```
+Added 1 file(s): /mnt/batch/tasks/workitems/adfv2-test_gen_rubric/job-1/7522fd1c-b613-4dd3-937e-b9dcb4ee049d/wd/.copilot/session-state/b8df5028-85ef-4dee-a270-8630efe48ec4/plan.md
+```
+
+
+---
+
+<sub>⏱️ 1m 34s</sub>
+
+### 💬 Copilot
+
+The compatibility patch is in; I’m running the full requested containerized test slice now.
+
+---
+
+<sub>⏱️ 1m 34s</sub>
+
+### ✅ `sql`
+
+**Update todo progress**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "description": "Update todo progress",
+  "query": "UPDATE todos SET status = 'done' WHERE id IN ('inspect-auth-path', 'patch-regression');\nUPDATE todos SET status = 'in_progress' WHERE id = 'validate-targeted-tests';"
+}
+```
+
+</details>
+
+<details>
+<summary>5 lines</summary>
+
+```
+Executed 2 statement(s):
+
+1. UPDATE
+   2 row(s) updated.
+
+2. UPDATE
+   1 row(s) updated.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 39s</sub>
+
+### ✅ `bash`
+
+**Run required pytest selection**
+
+$ cd /tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo && docker exec bugbash-40d98504 bash -lc 'cd /repo && python3 -m pytest tests/test_client.py::PasswordPassphraseTests::test_passphrase_kwarg_used_for_key_passphrase tests/test_client.py::PasswordPassphraseTests::test_password_kwarg_used_for_passphrase_when_no_passphrase_kwarg_given tests/test_client.py::SSHClientTest::test_certs_allowed_as_key_filename_values tests/test_client.py::SSHClientTest::test_certs_implicitly_loaded_alongside_key_filename_keys tests/test_client.py::SSHClientTest::test_client_ecdsa tests/test_client.py::SSHClientTest::test_client_ed25519 tests/test_client.py::SSHClientTest::test_client_rsa tests/test_client.py::SSHClientTest::test_multiple_key_files tests/test_client.py::SSHClientTest::test_newer_openssh_uses_rsa_sha2_for_certs_not_ssh_rsa tests/test_client.py::SSHClientTest::test_old_openssh_needs_ssh_rsa_for_certs_not_rsa_sha2 tests/test_hostkeys.py::HostKeysTabsTest::test_add tests/test_hostkeys.py::HostKeysTabsTest::test_dict tests/test_hostkeys.py::HostKeysTabsTest::test_dict_set tests/test_hostkeys.py::HostKeysTabsTest::test_load tests/test_hostkeys.py::HostKeysTest::test_add tests/test_hostkeys.py::HostKeysTest::test_dict tests/test_hostkeys.py::HostKeysTest::test_dict_set tests/test_hostkeys.py::HostKeysTest::test_load tests/test_pkey.py::KeyTest::test_load_ecdsa_256 tests/test_pkey.py::KeyTest::test_load_ecdsa_384 tests/test_pkey.py::KeyTest::test_load_ecdsa_521 tests/test_pkey.py::KeyTest::test_load_ecdsa_password_256 tests/test_pkey.py::KeyTest::test_load_ecdsa_password_384 tests/test_pkey.py::KeyTest::test_load_ecdsa_password_521 tests/test_pkey.py::KeyTest::test_load_openssh_format_EC_key tests/test_pkey.py::KeyTest::test_load_openssh_format_RSA_key tests/test_pkey.py::KeyTest::test_load_rsa tests/test_pkey.py::KeyTest::test_load_rsa_password tests/test_util.py::UtilTest::test_host_keys -xvs'
+
+<details>
+<summary>13 lines</summary>
+
+```
+Output too large to read at once (142.0 KB). Saved to: /tmp/copilot-tool-output-1776836350270-h99cwa.txt
+Consider using tools like grep (for searching), head/tail (for viewing start/end), view with view_range (for specific sections), or jq (for JSON) to examine portions of the output.
+
+Preview (first 500 chars):
+============================= test session starts ==============================
+platform linux -- Python 3.9.25, pytest-8.4.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pytest.ini
+plugins: xdist-3.8.0, relaxed-2.0.2
+collecting ... [522.993803024292]	DEBUG:paramiko.transport:starting thread (client mode): 0xa55efd90
+[528.6917686462402]	DEBUG:paramiko.transport:Local version/idstring: SSH-2.0-paramiko_4.0.0
+[529.2904376983643]	DEBUG:paramiko.transpo
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 48s</sub>
+
+### 💬 Copilot
+
+The requested test slice is green; I’m just capturing the final patch now.
+
+---
+
+<sub>⏱️ 1m 48s</sub>
+
+### ✅ `sql`
+
+**Mark validation done**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "description": "Mark validation done",
+  "query": "UPDATE todos SET status = 'done' WHERE id = 'validate-targeted-tests';"
+}
+```
+
+</details>
+
+```
+1 row(s) updated.
+```
+
+
+---
+
+<sub>⏱️ 1m 49s</sub>
+
+### ✅ `bash`
+
+**Show final patch and status**
+
+$ cd /tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_goldeneye_rg37z78y/repo && git --no-pager diff -- paramiko/pkey.py && echo '---STATUS---' && git --no-pager status --short
+
+<details>
+<summary>34 lines</summary>
+
+```diff
+diff --git a/paramiko/pkey.py b/paramiko/pkey.py
+index 48ff033..d9f500a 100644
+--- a/paramiko/pkey.py
++++ b/paramiko/pkey.py
+@@ -96,9 +96,9 @@ class PKey:
+     `.from_type_string`.
+     """
+ 
+-    # Hash algorithm used for key fingerprinting. SHA-256 is the modern
+-    # default, matching OpenSSH's current behavior.
+-    HASH_ALGORITHM = sha256
++    # get_fingerprint() is a legacy API and intentionally remains MD5 for
++    # compatibility. Use .fingerprint for the modern OpenSSH-style SHA256 form.
++    HASH_ALGORITHM = md5
+ 
+     # known encryption types for private key files:
+     _CIPHER_TABLE = {
+@@ -352,14 +352,14 @@ class PKey:
+         secret is revealed.
+ 
+         Uses the algorithm specified by :attr:`HASH_ALGORITHM`, which defaults
+-        to SHA-256 for modern security standards.
++        to MD5 for compatibility with older Paramiko releases.
+ 
+         :return:
+             binary digest `bytes` of the key fingerprint.
+ 
+-        .. versionchanged:: 4.0
+-            Default algorithm changed from MD5 to SHA-256. Override
+-            ``HASH_ALGORITHM`` on the class to restore MD5 if needed.
++        .. note::
++            For an OpenSSH-style SHA256 fingerprint string, use
++            `~PKey.fingerprint`.
+         """
+         return self.HASH_ALGORITHM(self.asbytes()).digest()
+ 
+---STATUS---
+ M paramiko/pkey.py
+?? final_prompt.txt
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 57s</sub>
+
+### 💬 Copilot
+
+Fixed the regression in `paramiko/pkey.py`: `PKey.get_fingerprint()` now preserves its legacy **MD5-bytes** contract for compatibility, while the newer `PKey.fingerprint` property continues to provide the modern **OpenSSH-style SHA256** display format. This keeps existing key-handling callers and logs behaving correctly without changing unrelated auth code.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
