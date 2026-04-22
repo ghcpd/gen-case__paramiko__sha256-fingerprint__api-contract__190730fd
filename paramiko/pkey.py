@@ -96,9 +96,10 @@ class PKey:
     `.from_type_string`.
     """
 
-    # Hash algorithm used for key fingerprinting. SHA-256 is the modern
-    # default, matching OpenSSH's current behavior.
-    HASH_ALGORITHM = sha256
+    # Hash algorithm used for key fingerprinting via get_fingerprint().
+    # Must remain MD5 for backward compatibility with the public API contract.
+    # (The modern SHA-256 fingerprint is available via the .fingerprint property)
+    HASH_ALGORITHM = md5
 
     # known encryption types for private key files:
     _CIPHER_TABLE = {
