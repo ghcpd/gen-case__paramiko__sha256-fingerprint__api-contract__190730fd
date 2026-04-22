@@ -1,0 +1,658 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `88c542e4-a16e-4206-93ae-e464389c784a`  
+> - **Started:** 4/22/2026, 5:37:33 AM  
+> - **Duration:** 1m 45s  
+> - **Exported:** 4/22/2026, 5:39:18 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_a942b43f.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 7s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_a942b43f.txt.**
+
+/tmp/prompt_a942b43f.txt
+
+<details>
+<summary>69 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: paramiko/paramiko
+7. - Local repo: /tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_claude-opus-4.6_et6k0sl5/repo  (read & edit files here)
+8. - Docker container: bugbash-f8e9597f  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. SSH key-based authentication broken after upgrading paramiko
+12. 
+13. Hi all,
+14. 
+15. I just pulled the latest version of paramiko into my CI pipeline and now every single SSH connection that uses key-based auth is failing. Password auth still works fine, but any connection attempt using RSA keys, ECDSA keys, or Ed25519 keys through the SSH agent or key files gets rejected immediately.
+16. 
+17. The weird thing is that the connection itself seems to establish fine - I can see in the debug logs that the key exchange completes, algorithms are negotiated, everything looks normal. But then when it tries to actually authenticate with my key, the remote server just says no.
+18. 
+19. I can still SSH into the exact same servers using the openssh client on the same machine, with the same keys. So the keys themselves are definitely valid. It's only going through paramiko that breaks.
+20. 
+21. I also noticed something odd in the verbose logging output - the hex strings that identify my keys look way longer than they used to be. Like roughly double the length? I have some old log files from last week and the key IDs were much shorter. Not sure if that's related to the auth problem or just a cosmetic thing that changed at the same time.
+22. 
+23. My setup:
+24. - Python 3.9 on Ubuntu 22.04 (Docker container)
+25. - Was working perfectly on the previous commit
+26. - Connecting to a mix of Ubuntu and CentOS servers
+27. - Using SSHClient.connect() with key_filename parameter
+28. - Also tried with allow_agent=True, same result
+29. 
+30. Things I've tried:
+31. - Regenerated all my SSH keys - still fails
+32. - Tried every key type (RSA 4096, ECDSA, Ed25519) - all fail
+33. - Downgraded cryptography and bcrypt packages - no change
+34. - Checked server-side sshd logs - they show the key being presented but rejected
+35. - Verified that my known_hosts file is correct
+36. 
+37. I'm wondering if maybe there was some change to how the crypto libraries handle key verification? Or maybe some handshake parameter changed that makes servers not trust the key presentation anymore? I saw some discussion about deprecating older algorithms recently, could that be related?
+38. 
+39. This is a pretty critical blocker for us since our entire deployment automation depends on paramiko for SSH. Would really appreciate any pointers on what might have changed.
+40. 
+41. Thanks!
+42. 
+43. ## Setup (if needed)
+44. ```bash
+45. docker exec bugbash-f8e9597f bash -c "cd /repo && pip install -e ."
+46. ```
+47. 
+48. ## Testing
+49. Files are bind-mounted — edits in /tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_claude-opus-4.6_et6k0sl5/repo are immediately visible
+50. in the container. No sync step is needed.
+51. ```bash
+52. docker exec bugbash-f8e9597f bash -c "cd /repo && python3 -m pytest tests/test_client.py::PasswordPassphraseTests::test_passphrase_kwarg_used_for_key_passphrase tests/test_client.py::PasswordPassphraseTests::test_password_kwarg_used_for_passphrase_when_no_passphrase_kwarg_given tests/test_client.py::SSHClientTest::test_certs_allowed_as_key_filename_values tests/test_client.py::SSHClientTest::test_certs_implicitly_loaded_alongside_key_filename_keys tests/test_client.py::SSHClientTest::test_client_ecdsa tests/test_client.py::SSHClientTest::test_client_ed25519 tests/test_client.py::SSHClientTest::test_client_rsa tests/test_client.py::SSHClientTest::test_multiple_key_files tests/test_client.py::SSHClientTest::test_newer_openssh_uses_rsa_sha2_for_certs_not_ssh_rsa tests/test_client.py::SSHClientTest::test_old_openssh_needs_ssh_rsa_for_certs_not_rsa_sha2 tests/test_hostkeys.py::HostKeysTabsTest::test_add tests/test_hostkeys.py::HostKeysTabsTest::test_dict tests/test_hostkeys.py::HostKeysTabsTest::test_dict_set tests/test_hostkeys.py::HostKeysTabsTest::test_load tests/test_hostkeys.py::HostKeysTest::test_add tests/test_hostkeys.py::HostKeysTest::test_dict tests/test_hostkeys.py::HostKeysTest::test_dict_set tests/test_hostkeys.py::HostKeysTest::test_load tests/test_pkey.py::KeyTest::test_load_ecdsa_256 tests/test_pkey.py::KeyTest::test_load_ecdsa_384 tests/test_pkey.py::KeyTest::test_load_ecdsa_521 tests/test_pkey.py::KeyTest::test_load_ecdsa_password_256 tests/test_pkey.py::KeyTest::test_load_ecdsa_password_384 tests/test_pkey.py::KeyTest::test_load_ecdsa_password_521 tests/test_pkey.py::KeyTest::test_load_openssh_format_EC_key tests/test_pkey.py::KeyTest::test_load_openssh_format_RSA_key tests/test_pkey.py::KeyTest::test_load_rsa tests/test_pkey.py::KeyTest::test_load_rsa_password tests/test_util.py::UtilTest::test_host_keys -xvs"
+53. ```
+54. 
+55. ## Workflow
+56. 1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_claude-opus-4.6_et6k0sl5/repo.
+57.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+58. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+59. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_claude-opus-4.6_et6k0sl5/repo.
+60. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+61.    docker exec bugbash-f8e9597f bash -c "cd /repo && python3 -m pytest tests/test_client.py::PasswordPassphraseTests::test_passphrase_kwarg_used_for_key_passphrase tests/test_client.py::PasswordPassphraseTests::test_password_kwarg_used_for_passphrase_when_no_passphrase_kwarg_given tests/test_client.py::SSHClientTest::test_certs_allowed_as_key_filename_values tests/test_client.py::SSHClientTest::test_certs_implicitly_loaded_alongside_key_filename_keys tests/test_client.py::SSHClientTest::test_client_ecdsa tests/test_client.py::SSHClientTest::test_client_ed25519 tests/test_client.py::SSHClientTest::test_client_rsa tests/test_client.py::SSHClientTest::test_multiple_key_files tests/test_client.py::SSHClientTest::test_newer_openssh_uses_rsa_sha2_for_certs_not_ssh_rsa tests/test_client.py::SSHClientTest::test_old_openssh_needs_ssh_rsa_for_certs_not_rsa_sha2 tests/test_hostkeys.py::HostKeysTabsTest::test_add tests/test_hostkeys.py::HostKeysTabsTest::test_dict tests/test_hostkeys.py::HostKeysTabsTest::test_dict_set tests/test_hostkeys.py::HostKeysTabsTest::test_load tests/test_hostkeys.py::HostKeysTest::test_add tests/test_hostkeys.py::HostKeysTest::test_dict tests/test_hostkeys.py::HostKeysTest::test_dict_set tests/test_hostkeys.py::HostKeysTest::test_load tests/test_pkey.py::KeyTest::test_load_ecdsa_256 tests/test_pkey.py::KeyTest::test_load_ecdsa_384 tests/test_pkey.py::KeyTest::test_load_ecdsa_521 tests/test_pkey.py::KeyTest::test_load_ecdsa_password_256 tests/test_pkey.py::KeyTest::test_load_ecdsa_password_384 tests/test_pkey.py::KeyTest::test_load_ecdsa_password_521 tests/test_pkey.py::KeyTest::test_load_openssh_format_EC_key tests/test_pkey.py::KeyTest::test_load_openssh_format_RSA_key tests/test_pkey.py::KeyTest::test_load_rsa tests/test_pkey.py::KeyTest::test_load_rsa_password tests/test_util.py::UtilTest::test_host_keys -xvs"
+62. 5. **Iterate** until all tests pass.
+63. 6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_claude-opus-4.6_et6k0sl5/repo && git diff` to output the final patch.
+64. 
+65. IMPORTANT:
+66. - Only modify files necessary to fix the bug.
+67. - Do NOT refactor or change unrelated code.
+68. - Ensure ALL existing tests still pass.
+69.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 17s</sub>
+
+### ✅ `bash`
+
+**Check recent git history**
+
+$ cd /tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_claude-opus-4.6_et6k0sl5/repo && git --no-pager log --oneline -10
+
+```
+dfe49ee (HEAD -> main) Buggy baseline (mutation applied)
+668df4f Initial commit
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 16s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_claude-opus-4.6_et6k0sl5/repo/paramiko.**
+
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_claude-opus-4.6_et6k0sl5/repo/paramiko
+
+<details>
+<summary>44 lines</summary>
+
+```
+__init__.py
+_winapi.py
+agent.py
+auth_handler.py
+auth_strategy.py
+ber.py
+buffered_pipe.py
+channel.py
+client.py
+common.py
+compress.py
+config.py
+ecdsakey.py
+ed25519key.py
+file.py
+hostkeys.py
+kex_curve25519.py
+kex_ecdh_nist.py
+kex_gex.py
+kex_group1.py
+kex_group14.py
+kex_group16.py
+kex_gss.py
+message.py
+packet.py
+pipe.py
+pkey.py
+primes.py
+proxy.py
+rsakey.py
+server.py
+sftp.py
+sftp_attr.py
+sftp_client.py
+sftp_file.py
+sftp_handle.py
+sftp_server.py
+sftp_si.py
+ssh_exception.py
+ssh_gss.py
+transport.py
+util.py
+win_openssh.py
+win_pageant.py
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 21s</sub>
+
+### ✅ `bash`
+
+**Check what files changed in the buggy commit**
+
+$ cd /tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_claude-opus-4.6_et6k0sl5/repo && git --no-pager diff HEAD~1 --stat
+
+```
+
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 25s</sub>
+
+### ✅ `bash`
+
+**Check diff of buggy commit**
+
+$ cd /tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_claude-opus-4.6_et6k0sl5/repo && git --no-pager diff HEAD~1
+
+```
+
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 29s</sub>
+
+### ✅ `bash`
+
+**Show the buggy commit details**
+
+$ cd /tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_claude-opus-4.6_et6k0sl5/repo && git --no-pager show --stat HEAD
+
+<details>
+<summary>5 lines</summary>
+
+```
+commit dfe49ee717a5b3e613563942968ac63d2678365e (HEAD -> main)
+Author: Copilot CLI <copilot-cli@github.com>
+Date:   Wed Apr 22 05:37:12 2026 +0000
+
+    Buggy baseline (mutation applied)
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 35s</sub>
+
+### ✅ `bash`
+
+**Show diff in paramiko directory**
+
+$ cd /tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_claude-opus-4.6_et6k0sl5/repo && git --no-pager show HEAD --format="" --diff-filter=M -- . 2>/dev/null; git --no-pager diff HEAD~1 HEAD -- paramiko/
+
+```
+
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 39s</sub>
+
+### ✅ `bash`
+
+**Diff between initial and buggy commits**
+
+$ cd /tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_claude-opus-4.6_et6k0sl5/repo && git --no-pager diff 668df4f dfe49ee
+
+```
+
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 46s</sub>
+
+### ✅ `grep`
+
+**/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_claude-opus-4.6_et6k0sl5/repo/paramiko**
+
+"fingerprint|get_fingerprint" (/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_claude-opus-4.6_et6k0sl5/repo/paramiko)
+
+<details>
+<summary>14 matches</summary>
+
+```
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_claude-opus-4.6_et6k0sl5/repo/paramiko/client.py:641:            hexlify(key.get_fingerprint()), key_path
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_claude-opus-4.6_et6k0sl5/repo/paramiko/client.py:709:                        hexlify(pkey.get_fingerprint())
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_claude-opus-4.6_et6k0sl5/repo/paramiko/client.py:746:                    id_ = hexlify(key.get_fingerprint())
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_claude-opus-4.6_et6k0sl5/repo/paramiko/client.py:855:                key.get_name(), hostname, hexlify(key.get_fingerprint())
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_claude-opus-4.6_et6k0sl5/repo/paramiko/client.py:870:                key.get_name(), hostname, hexlify(key.get_fingerprint())
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_claude-opus-4.6_et6k0sl5/repo/paramiko/client.py:887:                key.get_name(), hostname, hexlify(key.get_fingerprint())
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_claude-opus-4.6_et6k0sl5/repo/paramiko/rsakey.py:106:        # TODO 4.0: replace with a nice clean fingerprint display or something
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_claude-opus-4.6_et6k0sl5/repo/paramiko/pkey.py:99:    # Hash algorithm used for key fingerprinting. SHA-256 is the modern
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_claude-opus-4.6_et6k0sl5/repo/paramiko/pkey.py:277:        return f"PKey(alg={self.algorithm_name}, bits={self.get_bits()}, fp={self.fingerprint}{comment})"  # noqa
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_claude-opus-4.6_et6k0sl5/repo/paramiko/pkey.py:349:    def get_fingerprint(self):
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_claude-opus-4.6_et6k0sl5/repo/paramiko/pkey.py:351:        Return a hash fingerprint of the public part of this key.  Nothing
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_claude-opus-4.6_et6k0sl5/repo/paramiko/pkey.py:358:            binary digest `bytes` of the key fingerprint.
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_claude-opus-4.6_et6k0sl5/repo/paramiko/pkey.py:367:    def fingerprint(self):
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_claude-opus-4.6_et6k0sl5/repo/paramiko/pkey.py:369:        Modern fingerprint property designed to be comparable to OpenSSH.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 51s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_claude-opus-4.6_et6k0sl5/repo/paramiko/pkey.py.**
+
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_claude-opus-4.6_et6k0sl5/repo/paramiko/pkey.py (lines 90-110)
+
+<details>
+<summary>21 lines</summary>
+
+```
+90. 
+91. class PKey:
+92.     """
+93.     Base class for public keys.
+94. 
+95.     Also includes some "meta" level convenience constructors such as
+96.     `.from_type_string`.
+97.     """
+98. 
+99.     # Hash algorithm used for key fingerprinting. SHA-256 is the modern
+100.     # default, matching OpenSSH's current behavior.
+101.     HASH_ALGORITHM = sha256
+102. 
+103.     # known encryption types for private key files:
+104.     _CIPHER_TABLE = {
+105.         "AES-128-CBC": {
+106.             "cipher": algorithms.AES,
+107.             "keysize": 16,
+108.             "blocksize": 16,
+109.             "mode": modes.CBC,
+110.         },
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 51s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_claude-opus-4.6_et6k0sl5/repo/paramiko/pkey.py.**
+
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_claude-opus-4.6_et6k0sl5/repo/paramiko/pkey.py (lines 345-395)
+
+<details>
+<summary>51 lines</summary>
+
+```
+345.         data.
+346.         """
+347.         return False
+348. 
+349.     def get_fingerprint(self):
+350.         """
+351.         Return a hash fingerprint of the public part of this key.  Nothing
+352.         secret is revealed.
+353. 
+354.         Uses the algorithm specified by :attr:`HASH_ALGORITHM`, which defaults
+355.         to SHA-256 for modern security standards.
+356. 
+357.         :return:
+358.             binary digest `bytes` of the key fingerprint.
+359. 
+360.         .. versionchanged:: 4.0
+361.             Default algorithm changed from MD5 to SHA-256. Override
+362.             ``HASH_ALGORITHM`` on the class to restore MD5 if needed.
+363.         """
+364.         return self.HASH_ALGORITHM(self.asbytes()).digest()
+365. 
+366.     @property
+367.     def fingerprint(self):
+368.         """
+369.         Modern fingerprint property designed to be comparable to OpenSSH.
+370. 
+371.         Currently only does SHA256 (the OpenSSH default).
+372. 
+373.         .. versionadded:: 3.2
+374.         """
+375.         hashy = sha256(bytes(self))
+376.         hash_name = hashy.name.upper()
+377.         b64ed = encodebytes(hashy.digest())
+378.         cleaned = u(b64ed).strip().rstrip("=")  # yes, OpenSSH does this too!
+379.         return f"{hash_name}:{cleaned}"
+380. 
+381.     def get_base64(self):
+382.         """
+383.         Return a base64 string containing the public part of this key.  Nothing
+384.         secret is revealed.  This format is compatible with that used to store
+385.         public key files or recognized host keys.
+386. 
+387.         :return: a base64 `string <str>` containing the public part of the key.
+388.         """
+389.         return u(encodebytes(self.asbytes())).replace("\n", "")
+390. 
+391.     def sign_ssh_data(self, data, algorithm=None):
+392.         """
+393.         Sign a blob of data with this private key, and return a `.Message`
+394.         representing an SSH signature message.
+395.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 0s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_claude-opus-4.6_et6k0sl5/repo/paramiko/pkey.py.**
+
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_claude-opus-4.6_et6k0sl5/repo/paramiko/pkey.py (lines 1-30)
+
+<details>
+<summary>30 lines</summary>
+
+```
+1. # Copyright (C) 2003-2007  Robey Pointer <robeypointer@gmail.com>
+2. #
+3. # This file is part of paramiko.
+4. #
+5. # Paramiko is free software; you can redistribute it and/or modify it under the
+6. # terms of the GNU Lesser General Public License as published by the Free
+7. # Software Foundation; either version 2.1 of the License, or (at your option)
+8. # any later version.
+9. #
+10. # Paramiko is distributed in the hope that it will be useful, but WITHOUT ANY
+11. # WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR
+12. # A PARTICULAR PURPOSE.  See the GNU Lesser General Public License for more
+13. # details.
+14. #
+15. # You should have received a copy of the GNU Lesser General Public License
+16. # along with Paramiko; if not, write to the Free Software Foundation, Inc.,
+17. # 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301 USA.
+18. 
+19. """
+20. Common API for all public keys.
+21. """
+22. 
+23. import base64
+24. from base64 import encodebytes, decodebytes
+25. from binascii import unhexlify
+26. import os
+27. from pathlib import Path
+28. from hashlib import md5, sha256
+29. import re
+30. import struct
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 7s</sub>
+
+### 💬 Copilot
+
+Found it. The `HASH_ALGORITHM` on line 101 was changed from `md5` to `sha256`. This breaks `get_fingerprint()` which historically returns an MD5 digest. SHA-256 produces 32-byte digests (64 hex chars) vs MD5's 16 bytes (32 hex chars) — explaining the "double length" fingerprints. This also breaks key identification/matching in authentication.
+
+---
+
+<sub>⏱️ 1m 7s</sub>
+
+### ✅ `edit`
+
+**edit the file at /tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_claude-opus-4.6_et6k0sl5/repo/paramiko/pkey.py.**
+
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_claude-opus-4.6_et6k0sl5/repo/paramiko/pkey.py
+
+```
+File /tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_claude-opus-4.6_et6k0sl5/repo/paramiko/pkey.py updated with changes.
+```
+
+
+---
+
+<sub>⏱️ 1m 14s</sub>
+
+### 💬 Copilot
+
+Now update the docstring for `get_fingerprint()` to match:
+
+---
+
+<sub>⏱️ 1m 14s</sub>
+
+### ✅ `edit`
+
+**edit the file at /tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_claude-opus-4.6_et6k0sl5/repo/paramiko/pkey.py.**
+
+/tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_claude-opus-4.6_et6k0sl5/repo/paramiko/pkey.py
+
+```
+File /tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_claude-opus-4.6_et6k0sl5/repo/paramiko/pkey.py updated with changes.
+```
+
+
+---
+
+<sub>⏱️ 1m 26s</sub>
+
+### 💬 Copilot
+
+Now let's run the tests:
+
+---
+
+<sub>⏱️ 1m 33s</sub>
+
+### ✅ `bash`
+
+**Run tests to validate fix**
+
+$ docker exec bugbash-f8e9597f bash -c "cd /repo && python3 -m pytest tests/test_client.py::PasswordPassphraseTests::test_passphrase_kwarg_used_for_key_passphrase tests/test_client.py::PasswordPassphraseTests::test_password_kwarg_used_for_passphrase_when_no_passphrase_kwarg_given tests/test_client.py::SSHClientTest::test_certs_allowed_as_key_filename_values tests/test_client.py::SSHClientTest::test_certs_implicitly_loaded_alongside_key_filename_keys tests/test_client.py::SSHClientTest::test_client_ecdsa tests/test_client.py::SSHClientTest::test_client_ed25519 tests/test_client.py::SSHClientTest::test_client_rsa tests/test_client.py::SSHClientTest::test_multiple_key_files tests/test_client.py::SSHClientTest::test_newer_openssh_uses_rsa_sha2_for_certs_not_ssh_rsa tests/test_client.py::SSHClientTest::test_old_openssh_needs_ssh_rsa_for_certs_not_rsa_sha2 tests/test_hostkeys.py::HostKeysTabsTest::test_add tests/test_hostkeys.py::HostKeysTabsTest::test_dict tests/test_hostkeys.py::HostKeysTabsTest::test_dict_set tests/test_hostkeys.py::HostKeysTabsTest::test_load tests/test_hostkeys.py::HostKeysTest::test_add tests/test_hostkeys.py::HostKeysTest::test_dict tests/test_hostkeys.py::HostKeysTest::test_dict_set tests/test_hostkeys.py::HostKeysTest::test_load tests/test_pkey.py::KeyTest::test_load_ecdsa_256 tests/test_pkey.py::KeyTest::test_load_ecdsa_384 tests/test_pkey.py::KeyTest::test_load_ecdsa_521 tests/test_pkey.py::KeyTest::test_load_ecdsa_password_256 tests/test_pkey.py::KeyTest::test_load_ecdsa_password_384 tests/test_pkey.py::KeyTest::test_load_ecdsa_password_521 tests/test_pkey.py::KeyTest::test_load_openssh_format_EC_key tests/test_pkey.py::KeyTest::test_load_openssh_format_RSA_key tests/test_pkey.py::KeyTest::test_load_rsa tests/test_pkey.py::KeyTest::test_load_rsa_password tests/test_util.py::UtilTest::test_host_keys -xvs" 2>&1 | tail -40
+
+<details>
+<summary>32 lines</summary>
+
+```
+certs implicitly loaded alongside key filename keys
+    client ecdsa
+    client ed25519
+    client rsa
+    multiple key files
+    newer openssh uses rsa sha2 for certs not ssh rsa
+    old openssh needs ssh rsa for certs not rsa sha2
+
+HostKeysTabs
+
+    add
+    dict
+    dict set
+    load
+
+HostKeys
+
+    add
+    dict
+    dict set
+    load
+
+Key
+
+    load ecdsa 256
+    load ecdsa 384
+    load ecdsa 521
+    load ecdsa password 256
+    load ecdsa password 384
+    load ecdsa password 521
+    load openssh format EC key
+    load openssh format RSA key
+    load rsa
+    load rsa password
+
+Util
+
+    host keys
+
+============================== 29 passed in 2.39s ==============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 37s</sub>
+
+### 💬 Copilot
+
+All 29 tests pass. Let me show the final patch:
+
+---
+
+<sub>⏱️ 1m 38s</sub>
+
+### ✅ `bash`
+
+**Show final patch**
+
+$ cd /tmp/bugbash_gen-case__paramiko__sha256-fingerprint__api-contract__190730fd_claude-opus-4.6_et6k0sl5/repo && git --no-pager diff
+
+<details>
+<summary>35 lines</summary>
+
+```diff
+diff --git a/paramiko/pkey.py b/paramiko/pkey.py
+index 48ff033..2ed64fb 100644
+--- a/paramiko/pkey.py
++++ b/paramiko/pkey.py
+@@ -96,9 +96,8 @@ class PKey:
+     `.from_type_string`.
+     """
+ 
+-    # Hash algorithm used for key fingerprinting. SHA-256 is the modern
+-    # default, matching OpenSSH's current behavior.
+-    HASH_ALGORITHM = sha256
++    # Hash algorithm used for legacy key fingerprinting via get_fingerprint().
++    HASH_ALGORITHM = md5
+ 
+     # known encryption types for private key files:
+     _CIPHER_TABLE = {
+@@ -348,18 +347,13 @@ class PKey:
+ 
+     def get_fingerprint(self):
+         """
+-        Return a hash fingerprint of the public part of this key.  Nothing
++        Return an MD5 fingerprint of the public part of this key.  Nothing
+         secret is revealed.
+ 
+-        Uses the algorithm specified by :attr:`HASH_ALGORITHM`, which defaults
+-        to SHA-256 for modern security standards.
+-
+         :return:
+-            binary digest `bytes` of the key fingerprint.
+-
+-        .. versionchanged:: 4.0
+-            Default algorithm changed from MD5 to SHA-256. Override
+-            ``HASH_ALGORITHM`` on the class to restore MD5 if needed.
++            a 16-byte `string <str>` (binary digest) the MD5 fingerprint, in
++            form suitable for put into an idealized ``~/.ssh/known_hosts``
++            file line (or printed for a user).
+         """
+         return self.HASH_ALGORITHM(self.asbytes()).digest()
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 44s</sub>
+
+### 💬 Copilot
+
+**Root cause:** `PKey.HASH_ALGORITHM` was changed from `md5` to `sha256`, which broke `get_fingerprint()`. This method returns a binary digest used throughout paramiko for key identification during SSH authentication. SHA-256 produces 32-byte digests (64 hex chars) instead of MD5's 16 bytes (32 hex chars) — explaining the "double length" fingerprints — and critically breaks key matching/authentication against SSH servers.
+
+**Fix:** Restored `HASH_ALGORITHM = md5` (the `fingerprint` property already uses SHA-256 separately for modern OpenSSH-compatible display). All 29 tests pass.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
